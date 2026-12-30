@@ -32,6 +32,8 @@ namespace KitsHarmony
 
             LoadData();
 
+            RegisterKitPermissions();
+
             _costType = ParseType<CostType>(Configuration.Currency);
         }
 
@@ -63,10 +65,10 @@ namespace KitsHarmony
             if (Configuration.AutoKits == null || Configuration.AutoKits.Count == 0)
                 return;
 
-            if (Ask(CanRedeemKit, player) != null)
+            if (Oxide.Plugins.Kits.Ask("CanRedeemKit", player) != null)
                 return;
 
-            if (Ask(CanRedeemAutoKit, player) != null)
+            if (Oxide.Plugins.Kits.Ask("CanRedeemAutoKit", player) != null)
                 return;
 
             if (Configuration.AllowAutoToggle && !playerData[player.userID].ClaimAutoKits)
@@ -126,9 +128,13 @@ namespace KitsHarmony
                 return false;
             }
 
+            _charged = 0;
             object success = CanClaimKit(player, kit) ?? GiveKit(player, kit);
             if (success is string s)
             {
+                // Гроші вже списано, а споруду поставити не вдалося
+                if (_charged > 0)
+                    _plugin.Refund(player, _costType.ToString(), _charged);
                 if (usingUI)
                     CreateMenuPopup(player, s);
                 else player.ChatMessage(s);
@@ -141,7 +147,7 @@ namespace KitsHarmony
 
         private object CanClaimKit(BasePlayer player, KitData.Kit kit, bool ignoreAuthCost = false)
         {
-            object success = Ask(CanRedeemKit, player);
+            object success = Oxide.Plugins.Kits.Ask("CanRedeemKit", player);
             if (success != null)
             {
                 if (success is string s)
@@ -200,6 +206,13 @@ namespace KitsHarmony
 
         private object GiveKit(BasePlayer player, KitData.Kit kit)
         {
+            if (!string.IsNullOrEmpty(kit.CopyPasteFile))
+            {
+                string refusal = _plugin.Build(player, kit.CopyPasteFile, Configuration.CopyPasteParams);
+                if (refusal != null)
+                    return refusal;
+            }
+
             kit.GiveItemsTo(player);
 
             return true;
@@ -209,7 +222,7 @@ namespace KitsHarmony
         {
             playerData[player.userID].OnKitClaimed(kit);
 
-            Tell(OnKitRedeemed, player, kit.Name);
+            Oxide.Core.Interface.CallHook("OnKitRedeemed", player, kit.Name);
 
             if (Configuration.LogKitsGiven)
                 Storage.Log("kits_received", $"{player.displayName} ({player.userID}) - Received {kit.Name}");
@@ -218,12 +231,21 @@ namespace KitsHarmony
 
         #region Purchase Costs     
         private CostType _costType;
+        private int _charged;
 
         private enum CostType { Scrap, ServerRewards, Economics }
 
         private const int SCRAP_ITEM_ID = -932201673;
 
         private bool ChargePlayer(BasePlayer player, int amount)
+        {
+            if (!TakePayment(player, amount))
+                return false;
+            _charged = amount;
+            return true;
+        }
+
+        private bool TakePayment(BasePlayer player, int amount)
         {
             if (amount == 0)
                 return true;
@@ -238,8 +260,7 @@ namespace KitsHarmony
                     }
                     return false;
             }
-            // ServerRewards і Economics є лише в uMod: їх може замінити інший мод через ChargeHandler
-            return ChargeHandler != null && ChargeHandler(player, _costType.ToString(), amount);
+            return _plugin.Charge(player, _costType.ToString(), amount);
         }
         #endregion
 
@@ -859,7 +880,7 @@ namespace KitsHarmony
         #endregion
 
         #region Chat Commands       
-        private void cmdKit(BasePlayer player, string command, string[] args)
+        internal void cmdKit(BasePlayer player, string command, string[] args)
         {
             if (args.Length == 0)
             {
@@ -1473,7 +1494,19 @@ namespace KitsHarmony
         private KitData kitData;
         private PlayerData playerData;
 
-        private void SaveKitData() => Storage.Write("kits_data.json", kitData);
+        private void SaveKitData()
+        {
+            RegisterKitPermissions();
+            Storage.Write("kits_data.json", kitData);
+        }
+
+        /// <summary>Без цього спільна команда perms.grant не знає прав, які адміністратор вигадав для набору.</summary>
+        private void RegisterKitPermissions()
+        {
+            foreach (KitData.Kit kit in kitData.Values)
+                if (!string.IsNullOrEmpty(kit.RequiredPermission))
+                    permission.Register(kit.RequiredPermission);
+        }
 
         internal void SavePlayerData() => Storage.Write("player_data.json", playerData);
 

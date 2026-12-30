@@ -138,16 +138,7 @@ namespace Oxide.Plugins
 
         private void UpdateIndividualItemStackMultiplier(int itemId, float multiplier)
         {
-            if (_config.IndividualItemStackMultipliers.ContainsKey(itemId.ToString()))
-            {
-                _config.IndividualItemStackMultipliers[itemId.ToString()] = multiplier;
-
-                SaveConfig();
-
-                return;
-            }
-
-            _config.IndividualItemStackMultipliers.Add(ItemManager.itemDictionary[itemId].shortname, multiplier);
+            _config.IndividualItemStackMultipliers[ItemManager.itemDictionary[itemId].shortname] = multiplier;
 
             SaveConfig();
         }
@@ -354,11 +345,13 @@ namespace Oxide.Plugins
             {
                 player.Reply(
                     string.Format(GetMessage("NotEnoughArguments", player.Id), 1));
+
+                return;
             }
 
             foreach (string category in _config.CategoryStackMultipliers.Keys.ToList())
             {
-                _config.CategoryStackMultipliers[category] = Convert.ToInt32(args[0]);
+                _config.CategoryStackMultipliers[category] = Convert.ToSingle(args[0].TrimEnd('x'));
             }
 
             SaveConfig();
@@ -373,11 +366,13 @@ namespace Oxide.Plugins
             {
                 player.Reply(
                     string.Format(GetMessage("NotEnoughArguments", player.Id), 2));
+
+                return;
             }
 
             ItemCategory itemCategory = (ItemCategory)Enum.Parse(typeof(ItemCategory), args[0], true);
 
-            _config.CategoryStackMultipliers[itemCategory.ToString()] = Convert.ToInt32(args[1].TrimEnd('x'));
+            _config.CategoryStackMultipliers[itemCategory.ToString()] = Convert.ToSingle(args[1].TrimEnd('x'));
 
             SaveConfig();
             SetStackSizes();
@@ -432,6 +427,8 @@ namespace Oxide.Plugins
             if (args.Length != 1)
             {
                 player.Reply(string.Format(GetMessage("NotEnoughArguments", player.Id), 1));
+
+                return;
             }
 
             ItemCategory itemCategory = (ItemCategory)Enum.Parse(typeof(ItemCategory), args[0]);

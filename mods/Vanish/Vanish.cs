@@ -75,10 +75,10 @@ namespace Oxide.Plugins
             [JsonProperty("Use CanUseLockedEntity hook (Allows vanished players with the perm vanish.unlock to bypass locks. Set to false for better performance)")]
             public bool UseCanUseLockedEntity = true;
 
-            [JsonProperty("Automatically vanish players (with the vanish.use perm) on player connect")]
+            [JsonProperty("Automatically vanish players (with the vanish.allow perm) on player connect")]
             public bool EnforceOnConnect = false;
 
-            [JsonProperty("Automatically vanish players (with the vanish.use perm) on player disconnect")]
+            [JsonProperty("Automatically vanish players (with the vanish.allow perm) on player disconnect")]
             public bool EnforceOnDisconnect = false;
 
             [JsonProperty("Keep a vanished player hidden on disconnect")]
@@ -250,7 +250,7 @@ namespace Oxide.Plugins
             // Register universal chat/console commands
             AddLocalizedCommand(nameof(VanishCommand));
             AddCovalenceCommand(config.InvViewCMD, "InventoryViewerCMD");
-            AddCovalenceCommand(new[] { "debug.invis", "invis" }, "RedirectCMD");
+            AddCovalenceCommand("invis", "RedirectCMD"); // debug.invis is now a command of the game itself
 
             // Register permissions for commands
             permission.RegisterPermission(PermAllow, this);
@@ -735,7 +735,10 @@ namespace Oxide.Plugins
                 player.gameObject.AddComponent<VanishPositionUpdate>().EndSpectate();
         }
 
-        private object? OnPlayerColliderEnable(BasePlayer player, CapsuleCollider collider) => IsInvisible(player) ? (object)true : null;
+        // Гра на мить ховає кожного нового гравця сама (SpawnNewPlayer), тому зважаємо лише на тих, кого сховали ми:
+        // інакше новий гравець лишається без колайдера
+        private object? OnPlayerColliderEnable(BasePlayer player, CapsuleCollider collider) =>
+            IsInvisible(player) && (_hiddenPlayers.IsHidden(player.userID) || _hiddenOffline.Contains(player.userID)) ? (object)true : null;
 
         private object? OnPlayerViolation(BasePlayer player, AntiHackType type, float amount) => IsInvisible(player) ? (object)true : null;
 

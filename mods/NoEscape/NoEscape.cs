@@ -295,7 +295,7 @@ namespace Oxide.Plugins
             lang.RegisterMessages (new Dictionary<string, string>
                 {
                     { "Raid Blocked Message", "You may not do that while raid blocked ({time})" },
-                    { "Combat Blocked Message", "You may do that while a in combat ({time})" },
+                    { "Combat Blocked Message", "You may not do that while in combat ({time})" },
                     { "Raid Block Complete", "You are no longer raid blocked." },
                     { "Combat Block Complete", "You are no longer combat blocked." },
                     { "Raid Block Notifier", "You are raid blocked for {time}" },
@@ -1728,7 +1728,7 @@ namespace Oxide.Plugins
             return null;
         }
 
-        object CanUseVending (VendingMachine machine, BasePlayer player)
+        object CanUseVending (BasePlayer player, VendingMachine machine)
         {
             var result = CanDo ("vend", player);
             if (result is string) {
@@ -1755,7 +1755,7 @@ namespace Oxide.Plugins
             return null;
         }
 
-        object CanAssignBed (SleepingBag bag, BasePlayer player, ulong targetPlayerId)
+        object CanAssignBed (BasePlayer player, SleepingBag bag, ulong targetPlayerId)
         {
             var result = CanDo ("assignbed", player);
             if (result is string) {

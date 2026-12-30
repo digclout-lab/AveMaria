@@ -1,29 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Збірка: dotnet build -c Release -p:Managed="<тека сервера>/RustDedicated_Data/Managed" -->
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <LangVersion>latest</LangVersion>
     <AssemblyName>Kits</AssemblyName>
-    <RootNamespace>KitsHarmony</RootNamespace>
-    <Version>4.5.0</Version>
+    <Version>4.6.0</Version>
     <Authors>k1lly0u; Harmony port: AveMaria</Authors>
-    <DebugType>none</DebugType>
-    <!-- Бібліотеки гри посилаються на різні версії System.*, вибирає сама гра -->
-    <NoWarn>$(NoWarn);MSB3277</NoWarn>
-    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
-    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
-    <NoStdLib>true</NoStdLib>
-    <NoCompilerStandardLib>true</NoCompilerStandardLib>
-    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Managed Condition="'$(Managed)' == ''">$(RUST_MANAGED)</Managed>
   </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="$(Managed)/*.dll" Private="false" />
-    <!-- Тексти всіх мов ідуть усередині Kits.dll -->
-    <EmbeddedResource Include="lang/*.json" LogicalName="lang/%(Filename)" />
-  </ItemGroup>
-  <Target Name="CheckManaged" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(Managed)/Assembly-CSharp.dll')">
-    <Error Text="Вкажи теку Managed сервера Rust: -p:Managed=&quot;...\RustDedicated_Data\Managed&quot;" />
-  </Target>
+  <Import Project="../Shared/Mod.props" />
 </Project>

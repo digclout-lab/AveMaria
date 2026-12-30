@@ -41,18 +41,24 @@ namespace Oxide.Plugins
             if (type == LogType.Exception || type == LogType.Error)
                 Errors.Add(text + "\n" + stack);
             if (type == LogType.Exception && Section == null)
+                Debug.Log("[TEST] FAIL before the tests: " + stack.Replace("\n", " | "));
+            if (type == LogType.Exception && Section == null)
                 Run("quit");
         }
 
         private IEnumerator RunAll(string[] wanted)
         {
             // Якщо перевірка зависне, сервер усе одно вимкнеться
-            timer.Once(240f, () =>
+            timer.Once(float.TryParse(Environment.GetEnvironmentVariable("AVEMARIA_LIMIT"), out float limit) ? limit : 240f, () =>
             {
                 Debug.Log("[TEST] FAIL timeout in " + _section);
                 Run("quit");
             });
             yield return new WaitForSeconds(3f);
+            // Гравці, що лишилися в збереженому світі від минулої перевірки
+            foreach (BasePlayer old in BasePlayer.sleepingPlayerList.Where(p => p.userID >= 76561199900000001 && p.userID <= 76561199900000003).ToArray())
+                old.Kill();
+            yield return new WaitForSeconds(1f);
             Vector3 center = FlatGround();
             _admin = Join(76561199900000001, "Admin", center);
             _anna = Join(76561199900000002, "Anna", center + new Vector3(4, 0, 0));
@@ -67,7 +73,8 @@ namespace Oxide.Plugins
                 _section = test.Name.Substring(5);
                 if (wanted != null && !wanted.Contains(_section))
                     continue;
-                if (_section != "Shared" && plugins.Find(_section) == null)
+                bool ofMod = _section != "Shared" && _section != "Prefabs";
+                if (ofMod && plugins.Find(_section) == null)
                 {
                     Check("loaded", false);
                     continue;
@@ -91,14 +98,26 @@ namespace Oxide.Plugins
                     }
                     yield return current;
                 }
-                if (_section != "Shared")
+                if (ofMod)
                     yield return CheckUnload();
+                foreach (BasePlayer player in new[] { _admin, _anna, _bohdan })
+                    if (player && !player.playerCollider.enabled)
+                        Debug.Log($"[TEST] after {_section} {player.displayName} has no collider: sleeping {player.IsSleeping()}, dead {player.IsDead()}, loading {player.IsReceivingSnapshot}, parent {player.GetParentEntity()}");
                 foreach (string error in Errors.Where(e => e.Contains(_section)).Distinct().Take(5))
                     Check("no errors in log: " + error, false);
             }
             Debug.Log($"[TEST] DONE passed {_passed}, failed {_failed}");
             yield return new WaitForSeconds(1f);
             Run("quit");
+        }
+
+        /// <summary>NPC ходять лише там, де гра вже проклала стежки. Без збереженої карти це кілька хвилин.</summary>
+        private static IEnumerator WaitForNavmesh()
+        {
+            float start = Time.realtimeSinceStartup;
+            while (!Rust.Ai.Gen2.Nav.RustNavigation.Instance || !Rust.Ai.Gen2.Nav.RustNavigation.Instance.IsDefaultNavmeshBuilt())
+                yield return new WaitForSeconds(1f);
+            Debug.Log($"[TEST] navmesh is ready after {Time.realtimeSinceStartup - start:0} s");
         }
 
         /// <summary>Мод прибирає за собою і вмикається знову без перезапуску сервера.</summary>
@@ -139,7 +158,7 @@ namespace Oxide.Plugins
             BasePlayer player = (BasePlayer)GameManager.server.CreateEntity("assets/prefabs/player/player.prefab", position);
             player.lifestate = BaseCombatEntity.LifeState.Alive;
             player.ResetLifeStateOnSpawn = false;
-            player.limitNetworking = true;
+            player.limitNetworking = true; // так само робить гра
             player.Spawn();
             player.limitNetworking = false;
             connection.player = player;
@@ -159,6 +178,9 @@ namespace Oxide.Plugins
                 Vector3 point = new Vector3(UnityEngine.Random.Range(-400f, 400f), 0, UnityEngine.Random.Range(-400f, 400f));
                 point.y = TerrainMeta.HeightMap.GetHeight(point);
                 float slope = TerrainMeta.HeightMap.GetSlope(point);
+                // У мирних містах і поруч з ними шкоди немає
+                if (TerrainMeta.Path.Monuments.Any(m => m && Vector3.Distance(m.transform.position, point) < (m.IsSafeZone ? 250f : 100f)))
+                    continue;
                 if (point.y > 2f && slope < bestSlope && !Physics.CheckSphere(point + Vector3.up * 8f, 6f, Rust.Layers.Mask.World | Rust.Layers.Mask.Construction, QueryTriggerInteraction.Ignore))
                     (best, bestSlope) = (point, slope);
             }

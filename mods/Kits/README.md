@@ -4,7 +4,7 @@ Item kits for Rust players. Works without uMod. Based on the [Kits](https://umod
 
 ## Installation
 
-In the panel, open the server, go to the **Plugins** tab, click **Install from GitHub** and enter `digclout-lab/AveMaria`: the panel will then watch for updates. Or click **Upload .dll** and select the `Kits.dll` file from this folder. You do not need to restart the server.
+In the panel, open the server, go to the **Plugins** tab, click **Install from GitHub** and enter `digclout-lab/AveMaria`: the panel will then watch for updates. Or download `Kits.dll` from the [latest release](../../../../releases/latest) and click **Upload .dll**. You do not need to restart the server.
 
 If the server has the Kits plugin for uMod, disable it first: both use the `/kit` command. When the mod starts for the first time, it copies the kits, settings and counters of the uMod version.
 
@@ -35,17 +35,22 @@ The panel console supports `kit list`, `kit give`, `kit delete`, `kit reset` and
 
 ## Permissions
 
-Server owners (`ownerid`) can manage kits right away. Other permissions are granted in the console:
+Server owners (`ownerid`) can manage kits right away. Other permissions are granted in the console. All AveMaria mods share the same permissions and groups:
 
 ```
-kits.grant user 76561198000000000 kits.vip
-kits.revoke user 76561198000000000 kits.vip
-kits.usergroup add 76561198000000000 vip
-kits.grant group vip kits.vip
-kits.perms
+perms.grant user 76561198000000000 kits.vip
+perms.revoke user 76561198000000000 kits.vip
+perms.usergroup add 76561198000000000 vip
+perms.grant group vip kits.vip
+perms.show
 ```
 
-The `default` group applies to all players. The `kits.admin` permission allows managing kits.
+The `default` group applies to all players. The `kits.admin` permission allows managing kits. The old commands (`kits.grant`, `kits.revoke`, `kits.usergroup`, `kits.perms`) still work. Permissions from version 4.5 are moved to the shared list at the first start.
+
+## Payment and buildings
+
+- `Currency` in `config.json` can be `Scrap`, `Economics` or `ServerRewards`. The last two need the mod with that name.
+- A kit can also place a building saved with the CopyPaste mod. If the building can not be placed, the player gets no kit and the money is returned.
 
 ## Files
 
@@ -54,16 +59,15 @@ The files are in the `HarmonyConfig/Kits` folder next to `RustDedicated.exe`:
 - `config.json`: command, kits after respawn, cooldowns after a wipe, menu colors;
 - `kits_data.json`: kits;
 - `player_data.json`: player counters;
-- `permissions.json`: permissions;
+
 - `lang`: your own texts. Create a language file, for example `lang/en.json`, and add only the lines you want to change: `{ "UI.Title": "My kits" }`. The line names are in `mods/Kits/lang/en.json`.
 
 After changing the files manually, turn the mod off and on again in the panel.
 
 ## Differences from the uMod version
 
-- Kits can only be paid for with Scrap. ServerRewards and Economics exist only in uMod.
-- CopyPaste buildings are not supported.
-- The menu does not open from HumanNPC on its own: another mod must call `Kits.Instance.OnUseNPC`.
+- ServerRewards, Economics and CopyPaste work as AveMaria mods, not as uMod plugins.
+- The menu does not open from HumanNPC on its own.
 - Very old data (versions before 4.0) is not converted.
 - The mod has its own permissions and groups; uMod groups are not read.
 - Paid skins that the player does not own are replaced with default ones. The game checks this itself, so the PlayerDLCAPI plugin is not needed.
@@ -71,7 +75,7 @@ After changing the files manually, turn the mod off and on again in the panel.
 ## Building
 
 ```powershell
-dotnet build -c Release -o bin -p:Managed="C:\path\to\server\RustDedicated_Data\Managed"
+mods\build.cmd "C:\path\to\server\RustDedicated_Data\Managed" Kits
 ```
 
 After major Rust updates, the mod may need to be rebuilt.

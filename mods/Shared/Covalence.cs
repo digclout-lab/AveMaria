@@ -129,6 +129,23 @@ namespace Oxide.Core.Libraries.Covalence
     {
         private static readonly Dictionary<string, RustPlayerInfo> Cache = new Dictionary<string, RustPlayerInfo>();
 
+        /// <summary>IPlayer з іншого мода це інший тип, хоч і з тією самою назвою. Замінює його на свій за тим самим номером.</summary>
+        internal static object[] Localize(object[] args)
+        {
+            object[] result = args;
+            for (int i = 0; args != null && i < args.Length; i++)
+            {
+                Type type = args[i]?.GetType();
+                if (type == null || args[i] is IPlayer || type.GetInterface(typeof(IPlayer).FullName) == null)
+                    continue;
+                string id = type.GetProperty(nameof(IPlayer.Id))?.GetValue(args[i]) as string;
+                if (ReferenceEquals(result, args))
+                    result = (object[])args.Clone();
+                result[i] = ulong.TryParse(id, out ulong _) ? Get(id) : new Oxide.Game.Rust.Libraries.Covalence.RustConsolePlayer();
+            }
+            return result;
+        }
+
         internal static IPlayer Get(string id)
         {
             if (!Cache.TryGetValue(id, out RustPlayerInfo player))

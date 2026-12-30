@@ -329,6 +329,9 @@ namespace Oxide.Plugins
                     if (method.IsGenericMethodDefinition || method.IsSpecialName || method.GetParameters().Any(p => p.ParameterType.IsPointer))
                         continue;
                     string name = method.GetCustomAttribute<HookMethodAttribute>()?.Name ?? method.Name;
+                    // Статичні методи uMod подіями не вважає: Clans через такий сам розсилає OnClanMemberJoined
+                    if (method.IsStatic && (name.StartsWith("On") || name.StartsWith("Can")) && !method.IsDefined(typeof(HookMethodAttribute)))
+                        continue;
                     if (!_methods.TryGetValue(name, out List<HookMethod> list))
                         _methods[name] = list = new List<HookMethod>();
                     list.Add(null);
@@ -399,7 +402,7 @@ namespace Oxide.Plugins
                     CommandTable.RegisterShared();
                     return gone == null ? null : CallOwn("OnPluginUnloaded", gone);
                 default:
-                    return CallOwn(hook, args);
+                    return CallOwn(hook, Oxide.Core.Libraries.Covalence.Players.Localize(args));
             }
         }
 
@@ -533,7 +536,15 @@ namespace Oxide.Plugins
 
         public void Broadcast(string message, string prefix, ulong userId = 0) => ConsoleNetwork.BroadcastToAllClients("chat.add", 2, userId, string.IsNullOrEmpty(prefix) ? message : $"{prefix}: {message}");
         public void Broadcast(string message, ulong userId = 0) => Broadcast(message, null, userId);
-        public void Command(string command, params object[] args) => ConsoleSystem.Run(ConsoleSystem.Option.Server, command, args);
+        public void Command(string command, params object[] args)
+        {
+            // Плагін для uMod вмикає себе заново або вимикає. Робимо це після його власного коду, а не посеред нього.
+            string[] words = command.Split(' ');
+            if (words.Length == 2 && (words[0] == "o.reload" || words[0] == "o.unload"))
+                ServerMgr.Instance.Invoke(() => ConsoleSystem.Run(ConsoleSystem.Option.Server, words[0] == "o.reload" ? "harmony.load" : "harmony.unload", words[1]), 0.1f);
+            else
+                ConsoleSystem.Run(ConsoleSystem.Option.Server, command, args);
+        }
         public void RunServerCommand(string command, params object[] args) => Command(command, args);
         public void RunClientCommand(BasePlayer player, string command, params object[] args) => player.SendConsoleCommand(command, args);
         public void SendChatMessage(BasePlayer player, string name, string message = null, string userId = "0") =>

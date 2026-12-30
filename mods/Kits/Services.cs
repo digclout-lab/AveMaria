@@ -76,11 +76,18 @@ namespace KitsHarmony
         }
     }
 
-    /// <summary>
-    /// Права. Група default діє для всіх, група admin для власників сервера (ownerid).
-    /// </summary>
+    /// <summary>Права спільні для всіх модів. Команди kits.grant та інші лишилися для тих, хто до них звик.</summary>
     internal class Permissions
     {
+        private readonly Oxide.Plugins.Kits _plugin;
+        private readonly Oxide.Core.Libraries.Permission _shared;
+
+        internal Permissions(Oxide.Plugins.Kits plugin, Oxide.Core.Libraries.Permission shared)
+        {
+            _plugin = plugin;
+            _shared = shared;
+        }
+
         private class Data
         {
             public Dictionary<string, HashSet<string>> Groups { get; set; } = new Dictionary<string, HashSet<string>>();
@@ -88,72 +95,73 @@ namespace KitsHarmony
             public Dictionary<string, HashSet<string>> Members { get; set; } = new Dictionary<string, HashSet<string>>();
         }
 
-        private const string FileName = "permissions.json";
-        private Data _data;
-
-        internal void Load()
+        /// <summary>До версії 4.6 права лежали окремо в HarmonyConfig/Kits/permissions.json.</summary>
+        internal static void MoveToShared(Oxide.Core.Libraries.Permission shared, Oxide.Plugins.Kits plugin)
         {
-            _data = Storage.Read<Data>(FileName);
-            if (_data != null)
+            shared.GrantGroupPermission("admin", "kits.admin", plugin);
+            Data old = Storage.Read<Data>("permissions.json");
+            if (old == null)
                 return;
 
-            _data = new Data();
-            _data.Groups["default"] = new HashSet<string>();
-            _data.Groups["admin"] = new HashSet<string> { "kits.admin" };
-            Storage.Write(FileName, _data);
-        }
-
-        internal bool UserHasPermission(string userId, string permission)
-        {
-            permission = permission.ToLower();
-
-            if (Has(_data.Users, userId, permission) || Has(_data.Groups, "default", permission))
-                return true;
-
-            if (ulong.TryParse(userId, out ulong id) && ServerUsers.Is(id, ServerUsers.UserGroup.Owner) && Has(_data.Groups, "admin", permission))
-                return true;
-
-            return _data.Members.TryGetValue(userId, out HashSet<string> groups) && groups.Any(group => Has(_data.Groups, group, permission));
-        }
-
-        private static bool Has(Dictionary<string, HashSet<string>> map, string key, string value) =>
-            map.TryGetValue(key, out HashSet<string> set) && set.Contains(value);
-
-        internal bool Set(bool user, string target, string permission, bool grant) =>
-            Change(user ? _data.Users : _data.Groups, user ? target : target.ToLower(), permission, grant);
-
-        internal bool SetMember(string userId, string group, bool add) => Change(_data.Members, userId, group, add);
-
-        private bool Change(Dictionary<string, HashSet<string>> map, string key, string value, bool add)
-        {
-            if (!map.TryGetValue(key, out HashSet<string> set))
+            foreach (KeyValuePair<string, HashSet<string>> group in old.Groups)
             {
-                if (!add)
-                    return false;
-                map[key] = set = new HashSet<string>();
+                shared.CreateGroup(group.Key);
+                foreach (string name in group.Value)
+                    shared.GrantGroupPermission(group.Key, name, plugin);
             }
+            foreach (KeyValuePair<string, HashSet<string>> user in old.Users)
+                foreach (string name in user.Value)
+                    shared.GrantUserPermission(user.Key, name, plugin);
+            foreach (KeyValuePair<string, HashSet<string>> member in old.Members)
+                foreach (string group in member.Value)
+                {
+                    shared.CreateGroup(group);
+                    shared.AddUserGroup(member.Key, group);
+                }
+            string path = Path.Combine(Storage.Root, "permissions.json");
+            File.Delete(path + ".old");
+            File.Move(path, path + ".old");
+            Debug.Log("[Kits] Permissions were moved to HarmonyConfig/permissions.json");
+        }
 
-            if (!(add ? set.Add(value) : set.Remove(value)))
+        internal void Register(string name) => _shared.RegisterPermission(name, _plugin);
+
+        internal bool UserHasPermission(string userId, string name) => _shared.UserHasPermission(userId, name);
+
+        internal bool Set(bool user, string target, string name, bool grant)
+        {
+            bool had = (user ? _shared.GetPermissionUsers(name).Any(u => u.StartsWith(target + "(")) : _shared.GroupHasPermission(target, name));
+            if (had == grant)
                 return false;
-
-            Storage.Write(FileName, _data);
+            if (user && grant)
+                _shared.GrantUserPermission(target, name, _plugin);
+            else if (user)
+                _shared.RevokeUserPermission(target, name);
+            else if (grant)
+            {
+                _shared.CreateGroup(target);
+                _shared.GrantGroupPermission(target, name, _plugin);
+            }
+            else
+                _shared.RevokeGroupPermission(target, name);
             return true;
         }
 
-        internal string Describe()
+        internal bool SetMember(string userId, string group, bool add)
         {
-            List<string> lines = new List<string>();
-            void Add(string title, Dictionary<string, HashSet<string>> map)
+            if (_shared.UserHasGroup(userId, group) == add)
+                return false;
+            if (add)
             {
-                foreach (KeyValuePair<string, HashSet<string>> pair in map)
-                    lines.Add($"{title} {pair.Key}: {(pair.Value.Count == 0 ? "-" : string.Join(", ", pair.Value))}");
+                _shared.CreateGroup(group);
+                _shared.AddUserGroup(userId, group);
             }
-
-            Add("group", _data.Groups);
-            Add("user", _data.Users);
-            Add("groups of", _data.Members);
-            return string.Join("\n", lines);
+            else
+                _shared.RemoveUserGroup(userId, group);
+            return true;
         }
+
+        internal string Describe() => _shared.Describe();
     }
 
     /// <summary>

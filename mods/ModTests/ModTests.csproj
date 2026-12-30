@@ -5,4 +5,8 @@
     <Authors>AveMaria</Authors>
   </PropertyGroup>
   <Import Project="../Shared/Mod.props" />
+  <!-- Зібрати без недописаних перевірок: SKIP_TESTS="A.cs;B.cs" -->
+  <ItemGroup>
+    <Compile Remove="$(SKIP_TESTS)" />
+  </ItemGroup>
 </Project>

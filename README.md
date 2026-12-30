@@ -2,7 +2,7 @@
 
 **Free Rust server manager for Windows.** A web control panel to create, configure and update dedicated servers for the game Rust, with a live console (RCON), uMod (Oxide) plugins and Harmony mods. It runs in your browser and is accessible only from this computer.
 
-[Download](../../releases/latest) · [Roadmap](#roadmap) · [Kits mod](mods/Kits/README.md)
+[Download](../../releases/latest) · [Roadmap](#roadmap) · [20 Harmony mods](mods/README.md)
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -28,7 +28,7 @@ The program does not have its own window. While it is running, its icon is in th
 | **server.cfg** | Fields, switches and tags instead of manual editing. Text mode is also available |
 | **uMod** | Install uMod, search for plugins on umod.org and configure them |
 | **Harmony** | `.dll` mods without uMod: enable them on a running server, install and update them from GitHub |
-| **Kits** | Our own mod with item kits, translated into 28 of the game's languages. See [mods/Kits](mods/Kits/README.md) |
+| **20 mods without uMod** | Kits, clans, shop, teleports, raidable bases, zombie hordes, convoy and more: our own Harmony mods and ports of popular plugins. See [the list](mods/README.md) |
 | **Updates** | The panel checks for new versions and updates itself with one click, without stopping the servers |
 | **Languages** | 10 interface languages: Ukrainian and 9 translations made with DeepL |
 
@@ -57,6 +57,7 @@ What we plan to add to AveMaria. The order may change, and there are no fixed da
 
 ### Done
 
+- [x] **1.0.2:** [20 Harmony mods](mods/README.md) that work without uMod.
 - [x] **1.0.1:** on the first start, the panel uses the language of your browser. An icon in the system tray opens and closes the panel.
 - [x] **1.0.0:** server creation and updates, CPU cores and memory limits, console, `server.cfg` editor, uMod plugins, Harmony mods, the Kits mod, 10 languages, updates from GitHub. See [releases](../../releases).
 
@@ -84,7 +85,7 @@ The screenshots show test servers.
 
 ## Updating mods from GitHub
 
-On the **Plugins** tab, click **Install from GitHub** and specify the repository. The panel downloads the `.dll` file from the latest release, remembers the repository and shows the **Update** button when a newer version becomes available. For a mod you uploaded yourself, click **GitHub** next to it.
+On the **Plugins** tab, click **Install from GitHub** and specify the repository. Our mods are in `digclout-lab/AveMaria`: choose one from the list. The panel downloads the `.dll` file from the latest release, remembers the repository and shows the **Update** button when a newer version becomes available. For a mod you uploaded yourself, click **GitHub** next to it.
 
 A `.dll` mod has full access to your computer. Only install mods from authors you trust.
 
@@ -109,4 +110,8 @@ node tools/strings.mjs
 - `tests/FakeRust` simulates `RustDedicated.exe`, so the tests do not need the game.
 - Do not run the panel via `dotnet run`: when you close it, it will also shut down the Rust servers.
 - Write new interface text in Ukrainian as `tr('Текст')`. `node tools/strings.mjs` shows what is missing from the translations.
-- **New release:** `release.cmd 1.2.3` checks the code and puts `AveMaria-win-x64.zip` and `Kits.dll` in the `release` folder. Then run `git tag v1.2.3` and `git push origin main v1.2.3`, and add both files to a new release on GitHub. Do not change the file names: the panel uses them to find updates. The Kits mod is built separately because it needs the game files.
+- **New release:** `release.cmd 1.2.3` checks the code and puts `AveMaria-win-x64.zip` and the `.dll` files of all mods in the `release` folder. Then run `git tag v1.2.3` and `git push origin main v1.2.3`, and add all files to a new release on GitHub. Do not change the file names: the panel uses them to find updates. The mods need the game files: set `RUST_MANAGED` to the `RustDedicated_Data\Managed` folder of a server.
+
+## License
+
+The panel is under the [MIT license](LICENSE). Every mod has its own license in its folder: MIT, or GPL-3 for AdminRadar and RaidableBases.

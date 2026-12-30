@@ -116,7 +116,10 @@ namespace AveMaria.Mods
             List<string> words = Split(text.Substring(1));
             if (words.Count == 0 || !Chat.TryGetValue(words[0], out var handler))
                 return false;
-            Runner.Run(() => handler(player, words[0], words.Skip(1).ToArray()));
+            string[] args = words.Skip(1).ToArray();
+            // Інший мод може заборонити команду, наприклад під час рейду
+            if (Bus.Broadcast("OnPlayerCommand", new object[] { player, words[0], args }) == null)
+                Runner.Run(() => handler(player, words[0], args));
             return true;
         }
 

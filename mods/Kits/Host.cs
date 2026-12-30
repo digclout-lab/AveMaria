@@ -8,31 +8,6 @@ using UnityEngine;
 
 namespace KitsHarmony
 {
-    /// <summary>Точка входу: гра створює цей клас, коли завантажує Kits.dll.</summary>
-    public sealed class Mod : IHarmonyModHooks
-    {
-        public void OnLoaded(OnHarmonyModLoadedArgs args)
-        {
-            // Мод увімкнули на працюючому сервері. Під час запуску сервера чекаємо OpenConnection.
-            if (CommunityEntity.ServerInstance != null && Network.Net.sv != null && Network.Net.sv.IsConnected())
-                Kits.Start();
-        }
-
-        public void OnUnloaded(OnHarmonyModUnloadedArgs args) => Kits.Stop();
-    }
-
-    [HarmonyPatch(typeof(ServerMgr), nameof(ServerMgr.OpenConnection))]
-    internal static class ServerReadyPatch
-    {
-        private static void Postfix() => Kits.Start();
-    }
-
-    [HarmonyPatch(typeof(ServerMgr), "Shutdown")]
-    internal static class ShutdownPatch
-    {
-        private static void Prefix() => Kits.Guard(k => k.SavePlayerData());
-    }
-
     [HarmonyPatch(typeof(SaveRestore), nameof(SaveRestore.Save), typeof(string), typeof(bool))]
     internal static class SavePatch
     {
@@ -49,53 +24,35 @@ namespace KitsHarmony
         }
     }
 
-    [HarmonyPatch(typeof(ConVar.Chat), "sayImpl")]
-    internal static class ChatPatch
-    {
-        private static bool Prefix(ConsoleSystem.Arg arg)
-        {
-            bool handled = false;
-            Kits.Guard(k => handled = k.OnChat(arg));
-            return !handled;
-        }
-    }
-
     public partial class Kits
     {
         /// <summary>Працюючий екземпляр, null до запуску сервера. Через нього інші моди викликають GiveKit, IsKit тощо.</summary>
         public static Kits Instance { get; private set; }
 
-        /// <summary>Інший мод може заборонити видачу: поверни текст причини, або null, щоб дозволити.</summary>
-        public static Func<BasePlayer, object> CanRedeemKit;
-        public static Func<BasePlayer, object> CanRedeemAutoKit;
-        public static Action<BasePlayer, string> OnKitRedeemed;
+        private static readonly VersionNumber Version = new VersionNumber(4, 6, 0);
 
-        /// <summary>Оплата в ServerRewards або Economics: гравець, валюта, сума. true, якщо гроші списано.</summary>
-        public static Func<BasePlayer, string, int, bool> ChargeHandler;
+        private Oxide.Plugins.Kits _plugin;
+        internal string CommandName => Configuration.Command;
 
-        private static readonly VersionNumber Version = new VersionNumber(4, 5, 0);
-
-        private readonly Permissions permission = new Permissions();
+        private Permissions permission;
         private readonly Lang lang = new Lang();
         private readonly List<string> _commands = new List<string>();
 
-        internal static void Start()
+        internal static void Start(Oxide.Plugins.Kits plugin, Oxide.Core.Libraries.Permission permissions)
         {
             if (Instance != null)
                 return;
 
-            Kits kits = new Kits();
+            Kits kits = new Kits { _plugin = plugin, permission = new Permissions(plugin, permissions) };
             try
             {
                 Storage.ImportFromOxide();
-                kits.permission.Load();
                 kits.lang.Load();
                 kits.LoadConfig();
                 kits.Loaded();
                 kits.OnServerInitialized();
                 kits.CheckWipe();
                 kits.RegisterCommands();
-                kits.WarnAboutMissingPlugins();
                 Instance = kits;
                 Debug.Log($"[Kits] v{Version} loaded, kits: {kits.kitData.Count}, chat command: /{Configuration.Command}");
             }
@@ -133,23 +90,6 @@ namespace KitsHarmony
             }
         }
 
-        private static object Ask(Func<BasePlayer, object> hook, BasePlayer player)
-        {
-            if (hook == null)
-                return null;
-
-            foreach (Func<BasePlayer, object> handler in hook.GetInvocationList())
-            {
-                object answer = handler(player);
-                if (answer != null)
-                    return answer;
-            }
-
-            return null;
-        }
-
-        private static void Tell(Action<BasePlayer, string> hook, BasePlayer player, string kit) => hook?.Invoke(player, kit);
-
         private static void PrintWarning(string text) => Debug.LogWarning($"[Kits] {text}");
 
         private class State
@@ -174,68 +114,20 @@ namespace KitsHarmony
             Storage.Write("state.json", new State { WipeId = current });
         }
 
-        private void WarnAboutMissingPlugins()
+        internal void WarnAboutMissingPlugins()
         {
-            if (_costType != CostType.Scrap && ChargeHandler == null)
-                PrintWarning($"Currency {_costType} needs a uMod plugin. Paid kits can not be bought until \"Currency\" in config.json is set to Scrap");
+            if (_costType != CostType.Scrap && !_plugin.Has(_costType.ToString()))
+                PrintWarning($"Currency {_costType} needs the {_costType} mod, paid kits can not be bought without it");
 
             List<string> buildings = kitData.Values.Where(kit => !string.IsNullOrEmpty(kit.CopyPasteFile)).Select(kit => kit.Name).ToList();
-            if (buildings.Count > 0)
-                PrintWarning($"CopyPaste is a uMod plugin, buildings will not be pasted for kits: {string.Join(", ", buildings)}");
+            if (buildings.Count > 0 && !_plugin.CanBuild)
+                PrintWarning($"The CopyPaste mod is not loaded, these kits can not be claimed: {string.Join(", ", buildings)}");
 
             if (!Configuration.OwnedSkins)
                 PrintWarning("Giving players paid skins they do not own is against the Rust Terms of Service, see https://facepunch.com/legal/servers");
         }
 
         #region Commands
-        internal bool OnChat(ConsoleSystem.Arg arg)
-        {
-            BasePlayer player = arg.Player();
-            string text = arg.GetString(0, string.Empty).Trim();
-            if (!player || text.Length < 2 || text[0] != '/')
-                return false;
-
-            List<string> words = SplitWords(text.Substring(1));
-            if (words.Count == 0 || !words[0].Equals(Configuration.Command, StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            cmdKit(player, words[0], words.Skip(1).ToArray());
-            return true;
-        }
-
-        /// <summary>Ділить рядок на слова; назву з пробілами можна взяти в лапки.</summary>
-        internal static List<string> SplitWords(string text)
-        {
-            List<string> words = new List<string>();
-            StringBuilder word = new StringBuilder();
-            bool quoted = false, started = false;
-
-            foreach (char c in text)
-            {
-                if (c == '"')
-                {
-                    quoted = !quoted;
-                    started = true;
-                }
-                else if (char.IsWhiteSpace(c) && !quoted)
-                {
-                    if (started)
-                        words.Add(word.ToString());
-                    word.Clear();
-                    started = false;
-                }
-                else
-                {
-                    word.Append(c);
-                    started = true;
-                }
-            }
-
-            if (started)
-                words.Add(word.ToString());
-            return words;
-        }
-
         private void RegisterCommands()
         {
             // Кнопки меню: їх надсилає гра гравця, права перевіряє сам обробник

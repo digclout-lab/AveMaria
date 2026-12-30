@@ -50,6 +50,10 @@ namespace AveMaria.Mods
             Import(Path.Combine("oxide", "config", name + ".json"), Path.Combine(Root, "config.json"));
             Import(Path.Combine("oxide", "data", name + ".json"), Path.Combine(Data, name + ".json"));
 
+            // Плагіни, які тримають дані не під своєю назвою
+            foreach (string extra in name == "Clans" ? new[] { "clan_data" } : name == "Vanish" ? new[] { "VanishPlayers" } : name == "Backpacks" ? new[] { "BackpacksCapacity" } : new string[0])
+                Import(Path.Combine("oxide", "data", extra + ".json"), Path.Combine(Data, extra + ".json"));
+
             string folder = Path.Combine(Server, "oxide", "data", name);
             if (!Directory.Exists(folder))
                 return;
@@ -190,10 +194,20 @@ namespace Oxide.Core
 
         private string PathOf(string name)
         {
-            string path = Path.GetFullPath(Path.Combine(Directory, name.Replace('\\', '/') + ".json"));
-            if (!path.StartsWith(Path.GetFullPath(Directory) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            string folder = FolderOf(name);
+            string path = Path.GetFullPath(Path.Combine(folder, name.Replace('\\', '/') + ".json"));
+            if (!path.StartsWith(Path.GetFullPath(folder) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("Data file must stay inside the data folder: " + name);
             return path;
+        }
+
+        /// <summary>В uMod папка даних спільна. Тут вона в кожного мода своя, крім збережених будівель CopyPaste: їх читають інші моди.</summary>
+        private string FolderOf(string name)
+        {
+            string first = name.Replace('\\', '/').Split('/')[0];
+            return _root == null && first.Equals("copypaste", StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine(Storage.Shared, "CopyPaste", "data")
+                : Directory;
         }
 
         public DynamicConfigFile GetFile(string name)
@@ -224,11 +238,8 @@ namespace Oxide.Core
             File.Delete(PathOf(name));
         }
 
-        public string[] GetFiles(string path = "", string pattern = "*")
-        {
-            string folder = Path.Combine(Directory, path);
-            return System.IO.Directory.Exists(folder) ? System.IO.Directory.GetFiles(folder, pattern) : new string[0];
-        }
+        /// <summary>Якщо папки немає, кидає виняток, як в uMod: RaidableBases за ним розуміє, що це перший запуск.</summary>
+        public string[] GetFiles(string path = "", string pattern = "*") => System.IO.Directory.GetFiles(Path.Combine(FolderOf(path), path), pattern);
     }
 }
 

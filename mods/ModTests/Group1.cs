@@ -41,6 +41,8 @@ namespace Oxide.Plugins
         private IEnumerator Test_Economics()
         {
             var economics = plugins.Find("Economics");
+            // Винагороду могли дати попередні перевірки
+            economics.Call("SetBalance", _bohdan.UserIDString, 1000.0);
             Equal("start balance", 1000, economics.Call<double>("Balance", _anna.UserIDString));
             Check("deposit", economics.Call<bool>("Deposit", _anna.UserIDString, 500.0));
             Check("int amount and ulong id", economics.Call<bool>("Deposit", _anna.userID, 100));

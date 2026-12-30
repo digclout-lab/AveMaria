@@ -31,7 +31,7 @@ namespace Oxide.Game.Rust.Cui
         public static bool AddUi(BasePlayer player, List<CuiElement> elements) => AddUi(player, ToJson(elements));
 
         public static bool AddUi(BasePlayer player, string json) =>
-            player?.net?.connection != null && AveMaria.Mods.Host.Plugin?.CallOwn("CanUseUI", player, json) == null && Send(player, "AddUI", json);
+            player?.net?.connection != null && Oxide.Core.Interface.CallHook("CanUseUI", player, json) == null && Send(player, "AddUI", json);
 
         public static bool AddUi(List<Network.Connection> players, string json)
         {

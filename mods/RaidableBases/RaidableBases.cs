@@ -17652,10 +17652,10 @@ namespace Oxide.Plugins
             bool sort = !args.Contains("nosort");
 
             AddToList("Normal", shortnames, sort);
-            user.Reply("Created oxide/data/RaidableBases/Editable_Lists/Normal.json");
+            user.Reply("Created HarmonyConfig/RaidableBases/data/RaidableBases/Editable_Lists/Normal.json");
 
             AddToList("Random", shortnames, sort);
-            user.Reply("Created oxide/data/RaidableBases/Editable_Lists/Default.json");
+            user.Reply("Created HarmonyConfig/RaidableBases/data/RaidableBases/Editable_Lists/Default.json");
 
             SaveConfig();
         }
@@ -20438,7 +20438,7 @@ namespace Oxide.Plugins
 
             foreach (var building in DefaultBuildingOptions)
             {
-                string filename = Path.Combine("Name", "Profiles", building.Key);
+                string filename = Path.Combine(Name, "Profiles", building.Key);
 
                 if (!Interface.Oxide.DataFileSystem.ExistsDatafile(filename))
                 {

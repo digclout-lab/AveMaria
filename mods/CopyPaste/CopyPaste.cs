@@ -736,8 +736,8 @@ namespace Oxide.Plugins
                 EachToEach = eachToEach,
                 SourcePos = sourcePos,
                 SourceRot = sourceRot,
-                Player = player,
-                BasePlayer = player.Object as BasePlayer,
+                Player = player ?? _consolePlayer,
+                BasePlayer = player?.Object as BasePlayer,
                 Callback = callback,
                 ExecutionMode = (LoopMode)_config.LoopExecution.Mode
             };
@@ -1774,8 +1774,8 @@ namespace Oxide.Plugins
                 HeightAdj = heightAdj,
                 IsItemReplace = isItemReplace,
                 Entities = entities,
-                Player = player,
-                BasePlayer = player.Object as BasePlayer,
+                Player = player ?? _consolePlayer,
+                BasePlayer = player?.Object as BasePlayer,
                 QuaternionRotation = quaternionRotation,
                 StartPos = startPos,
                 Stability = stability,
@@ -5571,7 +5571,7 @@ namespace Oxide.Plugins
             var undoData = new UndoData
             {
                 EntitiesToUndo = lastPaste.Entities,
-                Player = player,
+                Player = player ?? _consolePlayer,
                 ExecutionMode = (LoopMode)_config.LoopExecution.Mode,
                 Filename = lastPaste.Filename
             };

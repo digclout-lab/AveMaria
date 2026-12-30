@@ -2,6 +2,7 @@
 // #define DEBUG_POOLING
 // #define DEBUG_BACKPACK_LIFECYCLE
 
+using HarmonyLib;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Oxide.Core;
@@ -14,6 +15,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using Facepunch;
 using Network;
@@ -455,19 +457,31 @@ namespace Oxide.Plugins
         // Only subscribed while the GUI button is enabled.
         private void OnNpcConversationEnded(NPCTalking npcTalking, BasePlayer player) => MaybeCreateButtonUi(player);
 
-        private void OnNetworkSubscriptionsUpdate(Networkable networkable, List<Network.Visibility.Group> groupsToAdd, List<Network.Visibility.Group> groupsToRemove)
+        // Keeps the backpack network group in the wanted set while the player moves around, so the game does not unsubscribe it.
+        // The game may gather groups on worker threads: only read here.
+        [HarmonyPatch]
+        private static class NetworkSubscriptionsPatch
         {
-            if (groupsToRemove == null)
-                return;
+            private static IEnumerable<MethodBase> TargetMethods() =>
+                new[] { typeof(BasePlayer).Assembly, typeof(Networkable).Assembly }
+                    .SelectMany(assembly => assembly.GetTypes())
+                    .Where(type => type.IsClass && !type.IsAbstract && typeof(ISubscriberStrategy).IsAssignableFrom(type))
+                    .SelectMany(type => type.GetInterfaceMap(typeof(ISubscriberStrategy)).TargetMethods)
+                    .Where(method => method.Name.EndsWith("GatherSubscriptions") && method.GetParameters().Length == 2)
+                    .Select(method => method.DeclaringType == method.ReflectedType ? method : (MethodInfo)MethodBase.GetMethodFromHandle(method.MethodHandle))
+                    .Distinct();
 
-            for (var i = groupsToRemove.Count - 1; i >= 0; i--)
+            private static void Postfix(Networkable __0, ListHashSet<Network.Visibility.Group> __1)
             {
-                var group = groupsToRemove[i];
-                if (BackpackNetworkController.IsBackpackNetworkGroup(group))
+                var subscribed = __0?.subscriber?.subscribed;
+                if (subscribed == null)
+                    return;
+
+                for (var i = 0; i < subscribed.Count; i++)
                 {
-                    // Prevent automatically unsubscribing from backpack network groups.
-                    // This allows the subscriptions to persist while players move around.
-                    groupsToRemove.Remove(group);
+                    var group = subscribed[i];
+                    if (BackpackNetworkController.IsBackpackNetworkGroup(group))
+                        __1.TryAdd(group);
                 }
             }
         }

@@ -932,6 +932,12 @@ namespace Oxide.Plugins
 
             string tag = clan?.Tag ?? string.Empty;
 
+            if (clan == null && new[] { "kick", "promote", "demote", "tagcolor" }.Contains(args[0].ToLower()))
+            {
+                player.Reply(Message("Notification.Generic.NoClan", player.Id));
+                return;
+            }
+
             switch (args[0].ToLower())
             {
                 case "create":

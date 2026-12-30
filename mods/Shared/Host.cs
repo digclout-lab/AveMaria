@@ -152,7 +152,9 @@ namespace AveMaria.Mods
         {
             if (Known.TryGetValue(name, out Plugin plugin))
                 return plugin;
-            return All.TryGetValue(name, out var call) ? Known[name] = new RemotePlugin(name, call) : null;
+            if (All.TryGetValue(name, out var call))
+                return Known[name] = new RemotePlugin(name, call);
+            return name == ImageStore.PluginName ? ImageStore.Instance : null;
         }
 
         internal static void Forget(string name) => Known.Remove(name);

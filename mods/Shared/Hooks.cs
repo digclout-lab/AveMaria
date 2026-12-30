@@ -26,24 +26,32 @@ namespace AveMaria.Mods
     }
 
     /// <summary>Події гри. У грі змінюються лише ті місця, на які підписаний плагін мода.</summary>
-    internal static class HookPatches
+    internal static partial class HookPatches
     {
         internal static void Apply(Harmony harmony, RustPlugin plugin)
         {
-            HashSet<MethodInfo> done = new HashSet<MethodInfo>();
             foreach (MethodInfo patch in typeof(HookPatches).GetMethods(BindingFlags.Static | BindingFlags.NonPublic))
             {
+                HashSet<MethodInfo> done = new HashSet<MethodInfo>();
                 foreach (HookAttribute hook in patch.GetCustomAttributes<HookAttribute>())
                 {
                     if (!plugin.HasHook(hook.Hook))
                         continue;
-                    MethodInfo target = AccessTools.Method(hook.Type, hook.Method, hook.Arguments);
+                    MethodInfo target = null;
+                    try
+                    {
+                        target = AccessTools.Method(hook.Type, hook.Method, hook.Arguments);
+                    }
+                    catch (AmbiguousMatchException)
+                    {
+                        // Гра додала ще один метод з такою назвою: про це напише повідомлення нижче
+                    }
                     if (target != null && patch.GetCustomAttributes<HookAttribute>().Count() > 1 && !done.Add(target))
                         continue; // одне місце гри може служити кільком подіям
                     if (target == null)
                     {
                         // Оновлення гри прибрало метод: решта мода працює далі
-                        Debug.LogError($"[{plugin.Name}] {hook.Hook}: the game no longer has {hook.Type.Name}.{hook.Method}");
+                        Debug.LogError($"[{plugin.Name}] {hook.Hook}: {hook.Type.Name}.{hook.Method} was changed in the game, this event will not work");
                         continue;
                     }
                     HarmonyMethod method = new HarmonyMethod(patch);
@@ -90,9 +98,19 @@ namespace AveMaria.Mods
         }
 
         [Hook("OnPlayerConnected", typeof(BasePlayer), nameof(BasePlayer.PlayerInit))]
-        private static void PlayerInitPostfix(BasePlayer __instance) => Call("OnPlayerConnected", __instance);
+        [Hook("OnUserConnected", typeof(BasePlayer), nameof(BasePlayer.PlayerInit))]
+        private static void PlayerInitPostfix(BasePlayer __instance)
+        {
+            Call("OnPlayerConnected", __instance);
+            Call("OnUserConnected", __instance.IPlayer);
+        }
 
         [Hook("OnPlayerDisconnected", typeof(BasePlayer), nameof(BasePlayer.OnDisconnected))]
-        private static void DisconnectedPrefix(BasePlayer __instance) => Call("OnPlayerDisconnected", __instance, "Disconnected");
+        [Hook("OnUserDisconnected", typeof(BasePlayer), nameof(BasePlayer.OnDisconnected))]
+        private static void DisconnectedPrefix(BasePlayer __instance)
+        {
+            Call("OnPlayerDisconnected", __instance, "Disconnected");
+            Call("OnUserDisconnected", __instance.IPlayer);
+        }
     }
 }

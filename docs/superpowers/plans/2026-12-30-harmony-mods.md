@@ -22,13 +22,13 @@
 
 ## Порядок
 
-- [ ] **Основа** `mods/Shared` і перевірка на копії сервера
-- [ ] **Група 1, прості:** Economics, QuickSmelt, StackSizeController, збір ресурсів (з нуля)
-- [ ] **Група 2, гравці й адміни:** BetterChat, Vanish, Clans, NoEscape, телепорт (з нуля)
-- [ ] **Група 3, меню:** ServerRewards, GUIShop, Backpacks, RemoverTool, AdminRadar
-- [ ] **Група 4, світ:** CopyPaste, RaidableBases
-- [ ] **Група 5, з нуля:** конвой, налаштовувані NPC, орди зомбі
-- [ ] Перевести Kits на спільну основу і спільні права
+- [x] **Основа** `mods/Shared` і перевірка на копії сервера
+- [x] **Група 1, прості:** Economics, QuickSmelt, StackSizeController, збір ресурсів (з нуля)
+- [x] **Група 2, гравці й адміни:** BetterChat, Vanish, Clans, NoEscape, телепорт (з нуля)
+- [x] **Група 3, меню:** ServerRewards, GUIShop, Backpacks, RemoverTool, AdminRadar
+- [x] **Група 4, світ:** CopyPaste, RaidableBases
+- [x] **Група 5, з нуля:** конвой, налаштовувані NPC, орди зомбі
+- [x] Перевести Kits на спільну основу і спільні права
 
 ## Перевірка кожного мода
 
