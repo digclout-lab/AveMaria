@@ -1,8 +1,12 @@
-# AveMaria
+# AveMaria: Rust Server Manager, менеджер серверів Rust
+
+**Free Rust server manager for Windows:** a web control panel to create, configure and update Rust dedicated servers, with a live console (RCON), uMod (Oxide) plugins and Harmony mods.
 
 <!-- langs -->
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/en.svg" width="20" alt=""> <b>English</b></summary>
+
+**Free Rust server manager for Windows**
 
 A control panel for Rust game servers on Windows. It creates servers, configures them, displays the console, installs plugins, and updates itself. It runs in a browser and is accessible only from this computer.
 
@@ -49,6 +53,8 @@ A `.dll` mod has full access to your computer. Only install mods from authors yo
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/pl.svg" width="20" alt=""> <b>Polski</b></summary>
 
+**Darmowy menedżer serwerów do gry Rust na system Windows**
+
 Panel sterowania do serwerów gry Rust w systemie Windows. Służy do tworzenia serwerów, ich konfigurowania, wyświetlania konsoli, instalowania wtyczek oraz aktualizowania samego programu. Działa w przeglądarce i jest dostępny wyłącznie z tego komputera.
 
 ### Instalacja
@@ -93,6 +99,8 @@ Mod `.dll` ma pełny dostęp do twojego komputera. Instaluj wyłącznie mody od 
 
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/de.svg" width="20" alt=""> <b>Deutsch</b></summary>
+
+**Kostenloser Server-Manager für das Spiel Rust unter Windows**
 
 Ein Kontrollpanel für Rust-Spielserver unter Windows. Es erstellt Server, konfiguriert sie, zeigt die Konsole an, installiert Plugins und aktualisiert sich selbst. Es läuft in einem Browser und ist nur von diesem Computer aus zugänglich.
 
@@ -139,6 +147,8 @@ Ein `.dll`-Mod hat uneingeschränkten Zugriff auf Ihren Computer. Installieren S
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/fr.svg" width="20" alt=""> <b>Français</b></summary>
 
+**Gestionnaire de serveur gratuit pour le jeu Rust sous Windows**
+
 Un panneau de configuration pour les serveurs de jeu Rust sous Windows. Il permet de créer des serveurs, de les configurer, d'afficher la console, d'installer des plugins et de se mettre à jour automatiquement. Il fonctionne dans un navigateur et n'est accessible qu'à partir de cet ordinateur.
 
 ### Installation
@@ -183,6 +193,8 @@ Un mod `.dll` dispose d'un accès complet à votre ordinateur. N'installez que l
 
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/es.svg" width="20" alt=""> <b>Español</b></summary>
+
+**Gestor de servidores gratuito para el juego Rust en Windows**
 
 Un panel de control para servidores del juego Rust en Windows. Crea servidores, los configura, muestra la consola, instala complementos y se actualiza automáticamente. Se ejecuta en un navegador y solo se puede acceder a él desde este ordenador.
 
@@ -229,6 +241,8 @@ Un mod `.dll` tiene acceso total a tu ordenador. Instala únicamente mods de aut
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/it.svg" width="20" alt=""> <b>Italiano</b></summary>
 
+**Gestore di server gratuito per il gioco Rust su Windows**
+
 Un pannello di controllo per i server di gioco Rust su Windows. Consente di creare server, configurarli, visualizzare la console, installare plugin e aggiornarsi automaticamente. Funziona in un browser ed è accessibile solo da questo computer.
 
 ### Installazione
@@ -273,6 +287,8 @@ Una mod `.dll` ha pieno accesso al tuo computer. Installa solo mod di autori di 
 
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/cs.svg" width="20" alt=""> <b>Čeština</b></summary>
+
+**Bezplatný správce serverů pro hru Rust pro Windows**
 
 Ovládací panel pro herní servery Rustu v systému Windows. Slouží k vytváření serverů, jejich konfiguraci, zobrazení konzole, instalaci pluginů a aktualizaci samotného panelu. Běží v prohlížeči a je přístupný pouze z tohoto počítače.
 
@@ -319,6 +335,8 @@ Mod `.dll` má plný přístup k vašemu počítači. Instalujte pouze mody od a
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/ro.svg" width="20" alt=""> <b>Română</b></summary>
 
+**Manager de server gratuit pentru jocul Rust pe Windows**
+
 Un panou de control pentru serverele de jocuri Rust pe Windows. Acesta creează servere, le configurează, afișează consola, instalează pluginuri și se actualizează automat. Funcționează într-un browser și este accesibil numai de pe acest computer.
 
 ### Instalare
@@ -364,6 +382,8 @@ Un mod `.dll` are acces complet la computerul dvs. Instalați numai moduri de la
 <details>
 <summary><img src="src/AveMaria.Panel/wwwroot/flags/tr.svg" width="20" alt=""> <b>Türkçe</b></summary>
 
+**Windows'ta Rust oyunu için ücretsiz sunucu yöneticisi**
+
 Windows üzerinde çalışan Rust oyun sunucuları için bir kontrol paneli. Sunucular oluşturur, bunları yapılandırır, konsolu görüntüler, eklentileri yükler ve kendini günceller. Bir tarayıcıda çalışır ve yalnızca bu bilgisayardan erişilebilir.
 
 ### Kurulum
@@ -408,7 +428,7 @@ Programın kendine ait bir penceresi yoktur. Programı kapatmak için menüden *
 
 <!-- /langs -->
 
-Панель керування серверами гри **Rust** для Windows. Створює сервери, налаштовує їх, показує консоль, ставить плагіни й сама оновлюється. Працює у браузері, доступна лише з цього ПК.
+**Безкоштовний менеджер серверів Rust для Windows.** Панель керування для створення й налаштування серверів гри Rust на своєму ПК. Показує консоль, ставить плагіни uMod (Oxide) і Harmony-моди, оновлює Rust і саму себе. Працює у браузері, доступна лише з цього ПК.
 
 ![Огляд](docs/screenshots/overview.png)
 
