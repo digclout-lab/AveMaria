@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { LANGS, trServer } from '../../src/AveMaria.Panel/wwwroot/i18n.js';
+import { LANGS, pickLang, trServer } from '../../src/AveMaria.Panel/wwwroot/i18n.js';
 import { problems } from '../../tools/strings.mjs';
 
 const root = new URL('../../src/AveMaria.Panel/wwwroot/', import.meta.url);
@@ -31,4 +31,11 @@ test('повідомлення сервера перекладаються ра�
     'Loaded plugin Kits': 'Loaded plugin Kits',
   };
   for (const [from, to] of Object.entries(cases)) assert.equal(trServer(from, en), to);
+});
+
+test('без вибору користувача береться мова браузера, а невідома замінюється англійською', () => {
+  assert.equal(pickLang(['uk-UA', 'en']), 'uk');
+  assert.equal(pickLang(['ja', 'DE-at', 'en']), 'de');
+  assert.equal(pickLang(['ja-JP']), 'en');
+  assert.equal(pickLang([]), 'en');
 });

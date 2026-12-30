@@ -12,7 +12,7 @@
 2. Unzip it into a separate folder. The servers will be stored there, in the `data` folder, so you need at least 15 GB of free space for each server.
 3. Launch `AveMaria.exe`. The panel opens in your browser at http://localhost:5080. Create a password when you log in for the first time.
 
-The interface starts in Ukrainian. To switch it to English, click **Українська** at the bottom of the menu.
+The interface uses your browser's language, or English if there is no translation. To change it, click the language name at the bottom of the menu. Version 1.0.0 always starts in Ukrainian.
 
 You do not need to install .NET. The program does not have a digital signature, so Windows may warn you about an unknown publisher.
 

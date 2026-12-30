@@ -4,6 +4,7 @@ What we plan to add to AveMaria. The order may change, and there are no fixed da
 
 ## 1.1: Safety and routine
 
+- [x] **Interface language.** On the first start, the panel uses the language of your browser.
 - [ ] **Backups.** Save the world, settings and plugins manually or on a schedule, and restore them with one click.
 - [ ] **Scheduled restarts.** Players get a chat warning 15, 5 and 1 minute before the restart.
 - [ ] **Start with Windows.** The panel and the servers you choose start on their own after the PC reboots.

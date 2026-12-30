@@ -4,7 +4,9 @@
 export const LANGS = { uk: 'Українська', en: 'English', pl: 'Polski', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', cs: 'Čeština', ro: 'Română', tr: 'Türkçe' };
 
 const stored = globalThis.localStorage?.getItem('lang');
-export const lang = LANGS[stored] ? stored : 'uk';
+/** Перша мова браузера, яку панель знає, інакше англійська. */
+export const pickLang = languages => languages.map(l => l.slice(0, 2).toLowerCase()).find(l => LANGS[l]) ?? 'en';
+export const lang = LANGS[stored] ? stored : globalThis.document ? pickLang(navigator.languages) : 'uk';
 let dict = {};
 if (lang !== 'uk') {
   try { dict = await (await fetch(`lang/${lang}.json`)).json(); } catch { /* лишається українська */ }
