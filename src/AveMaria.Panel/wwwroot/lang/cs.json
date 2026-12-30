@@ -431,5 +431,6 @@
  "Оновлення вже триває.": "Aktualizace již probíhá.",
  "Нової версії немає.": "Nová verze neexistuje.",
  "GitHub не повідомив контрольну суму оновлення. Файл не встановлено.": "GitHub neposkytl kontrolní součet aktualizace. Soubor nebyl nainstalován.",
- "В оновленні немає файлу AveMaria.exe.": "Tato aktualizace neobsahuje soubor AveMaria.exe."
+ "В оновленні немає файлу AveMaria.exe.": "Tato aktualizace neobsahuje soubor AveMaria.exe.",
+ "Відкрити панель": "Otevřít panel"
 }

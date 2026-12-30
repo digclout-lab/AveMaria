@@ -431,5 +431,6 @@
  "Оновлення вже триває.": "È già in corso un aggiornamento.",
  "Нової версії немає.": "Non è disponibile alcuna nuova versione.",
  "GitHub не повідомив контрольну суму оновлення. Файл не встановлено.": "GitHub non ha fornito il checksum dell'aggiornamento. Il file non è stato installato.",
- "В оновленні немає файлу AveMaria.exe.": "L'aggiornamento non contiene il file AveMaria.exe."
+ "В оновленні немає файлу AveMaria.exe.": "L'aggiornamento non contiene il file AveMaria.exe.",
+ "Відкрити панель": "Apri il pannello"
 }

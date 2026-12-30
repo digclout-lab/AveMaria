@@ -2,7 +2,7 @@
 
 **Free Rust server manager for Windows.** A web control panel to create, configure and update dedicated servers for the game Rust, with a live console (RCON), uMod (Oxide) plugins and Harmony mods. It runs in your browser and is accessible only from this computer.
 
-[Download](../../releases/latest) · [Roadmap](ROADMAP.md) · [Kits mod](mods/Kits/README.md)
+[Download](../../releases/latest) · [Roadmap](#roadmap) · [Kits mod](mods/Kits/README.md)
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -12,11 +12,11 @@
 2. Unzip it into a separate folder. The servers will be stored there, in the `data` folder, so you need at least 15 GB of free space for each server.
 3. Launch `AveMaria.exe`. The panel opens in your browser at http://localhost:5080. Create a password when you log in for the first time.
 
-The interface uses your browser's language, or English if there is no translation. To change it, click the language name at the bottom of the menu. Version 1.0.0 always starts in Ukrainian.
+The interface uses your browser's language, or English if there is no translation. To change it, click the language name at the bottom of the menu.
 
 You do not need to install .NET. The program does not have a digital signature, so Windows may warn you about an unknown publisher.
 
-The program does not have its own window. To close it, click **Close the panel** in the menu. The Rust servers will continue to run, and the panel will reconnect to them the next time it is launched.
+The program does not have its own window. While it is running, its icon is in the system tray, next to the clock. Windows may hide it behind the **^** arrow; drag it out to keep it visible. If you close the browser tab, click the icon to open the panel again. To close the program, right-click the icon or use the menu in the panel, and select **Close the panel**. The Rust servers will continue to run, and the panel will reconnect to them the next time it is launched.
 
 ## Features
 
@@ -32,7 +32,35 @@ The program does not have its own window. To close it, click **Close the panel**
 | **Updates** | The panel checks for new versions and updates itself with one click, without stopping the servers |
 | **Languages** | 10 interface languages: Ukrainian and 9 translations made with DeepL |
 
-What comes next is in the [roadmap](ROADMAP.md).
+## Roadmap
+
+What we plan to add to AveMaria. The order may change, and there are no fixed dates. To suggest something, open an [issue](../../issues).
+
+### 1.1: Safety and routine
+
+- [ ] **Backups.** Save the world, settings and plugins manually or on a schedule, and restore them with one click.
+- [ ] **Scheduled restarts.** Players get a chat warning 15, 5 and 1 minute before the restart.
+- [ ] **Start with Windows.** The panel and the servers you choose start on their own after the PC reboots.
+
+### 1.2: Running a server
+
+- [ ] **Wipes.** Wipe the map, or the map and blueprints, with a new seed, on demand or on a schedule.
+- [ ] **Players.** See who is online and their ping, kick, ban and grant admin rights without console commands.
+- [ ] **Scheduled Rust and uMod updates.** Check for a new version, make a backup, update and start the server again.
+
+### Later
+
+- [ ] **Discord notifications.** Messages about crashes, starts, wipes and updates.
+- [ ] **Custom maps.** Use a link to a `.map` file, and preview a map by its seed and size.
+- [ ] **uMod permissions.** Manage groups and permissions with checkboxes instead of `oxide.grant`.
+- [ ] **Remote access.** Open the panel from a phone or another PC over a secure connection, with administrator and moderator roles.
+
+### Done
+
+- [x] **1.0.1:** on the first start, the panel uses the language of your browser. An icon in the system tray opens and closes the panel.
+- [x] **1.0.0:** server creation and updates, CPU cores and memory limits, console, `server.cfg` editor, uMod plugins, Harmony mods, the Kits mod, 10 languages, updates from GitHub. See [releases](../../releases).
+
+## Screenshots
 
 ### Console
 ![Console](docs/screenshots/console.png)

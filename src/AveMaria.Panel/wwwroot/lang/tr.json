@@ -431,5 +431,6 @@
  "Оновлення вже триває.": "Güncelleme halihazırda devam ediyor.",
  "Нової версії немає.": "Yeni bir sürüm yok.",
  "GitHub не повідомив контрольну суму оновлення. Файл не встановлено.": "GitHub, güncellemenin sağlama toplamını sağlamadı. Dosya yüklenmedi.",
- "В оновленні немає файлу AveMaria.exe.": "Güncellemede AveMaria.exe dosyası bulunmamaktadır."
+ "В оновленні немає файлу AveMaria.exe.": "Güncellemede AveMaria.exe dosyası bulunmamaktadır.",
+ "Відкрити панель": "Paneli aç"
 }

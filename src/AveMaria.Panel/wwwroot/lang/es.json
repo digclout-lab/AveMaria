@@ -396,7 +396,7 @@
  "Панель не відповідає. Перевірте, чи запущено AveMaria.exe.": "El panel no responde. Comprueba que AveMaria.exe se esté ejecutando.",
  "Помилка панелі ({0}). Подробиці у файлі panel.log у теці data.": "Error del panel ({0}). Consulta el archivo panel.log de la carpeta «data» para obtener más detalles.",
  "Оновити до {0}": "Instalar la versión {0}",
- "Закрити панель": "Cierra el panel",
+ "Закрити панель": "Cerrar el panel",
  "Перевірити оновлення": "Comprueba si hay actualizaciones",
  "Оновлення панелі": "Actualización del panel de control",
  "Зараз встановлено {0}. Панель перезапуститься, сервери Rust працюватимуть далі.": "La versión actual es {0}. Durante la actualización, el panel de control se reiniciará, pero los servidores de Rust seguirán funcionando.",
@@ -431,5 +431,6 @@
  "Оновлення вже триває.": "Ya se está llevando a cabo una actualización.",
  "Нової версії немає.": "No hay ninguna versión nueva.",
  "GitHub не повідомив контрольну суму оновлення. Файл не встановлено.": "GitHub no ha facilitado la suma de comprobación de la actualización. El archivo no se ha instalado.",
- "В оновленні немає файлу AveMaria.exe.": "La actualización no contiene el archivo AveMaria.exe."
+ "В оновленні немає файлу AveMaria.exe.": "La actualización no contiene el archivo AveMaria.exe.",
+ "Відкрити панель": "Abrir el panel"
 }

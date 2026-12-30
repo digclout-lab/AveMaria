@@ -200,11 +200,14 @@ api.MapGet("/update", (bool? fresh, Updater u, CancellationToken ct) => u.CheckA
 api.MapPost("/update", (Updater u) => u.StartAsync(CancellationToken.None));
 api.MapPost("/shutdown", () => { _ = Task.Delay(300).ContinueWith(_ => app.Lifetime.StopApplication(), TaskScheduler.Default); });
 
+Tray? tray = null;
 app.Lifetime.ApplicationStarted.Register(() =>
 {
+    tray = new Tray(app.Environment.WebRootPath, () => Desktop.Open(url), app.Lifetime.StopApplication);
     app.Services.GetRequiredService<Updater>().CleanUp();
     if (openBrowser) Desktop.Open(url);
 });
+app.Lifetime.ApplicationStopping.Register(() => tray?.Dispose());
 try { await app.RunAsync(); }
 catch (IOException e) // порт зайняла інша програма
 {
