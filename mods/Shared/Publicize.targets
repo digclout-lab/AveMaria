@@ -1,0 +1,71 @@
+<Project>
+  <!--
+    Плагіни звертаються до внутрішніх полів і методів гри. Для компілятора робимо копії збірок гри,
+    у яких усе це відкрите. Копії потрібні лише під час збірки, у мод вони не потрапляють.
+    Під час роботи сервера доступ дозволяє AllowUnsafeBlocks (Mono тоді не перевіряє видимість).
+  -->
+  <UsingTask TaskName="Publicize" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Folder ParameterType="System.String" Required="true" />
+      <Cecil ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Reference Include="$(Managed)/Mono.Cecil.dll" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        System.Reflection.Assembly.LoadFrom(Cecil);
+        Run(Files.Select(f => f.ItemSpec).ToArray(), Folder);
+        void Run(string[] files, string folder)
+        {
+            Directory.CreateDirectory(folder);
+            var resolver = new Mono.Cecil.DefaultAssemblyResolver();
+            resolver.AddSearchDirectory(Path.GetDirectoryName(Cecil));
+            foreach (string file in files)
+            {
+                string target = Path.Combine(folder, Path.GetFileName(file));
+                if (File.Exists(target) && File.GetLastWriteTimeUtc(target) >= File.GetLastWriteTimeUtc(file))
+                    continue;
+                using (var assembly = Mono.Cecil.AssemblyDefinition.ReadAssembly(file, new Mono.Cecil.ReaderParameters { AssemblyResolver = resolver }))
+                {
+                    foreach (var type in assembly.MainModule.GetTypes())
+                    {
+                        // Закриті методи-розширення конфліктували б зі звичайними, наприклад string.Contains
+                        if (type.CustomAttributes.Any(a => a.AttributeType.Name == "ExtensionAttribute"))
+                            continue;
+                        if (type.IsNested) type.IsNestedPublic = true; else type.IsPublic = true;
+                        // Подія та її поле мають однакову назву: відкрите поле компілятор не відрізнить
+                        var events = new HashSet<string>(type.Events.Select(e => e.Name));
+                        foreach (var field in type.Fields)
+                            if (!events.Contains(field.Name))
+                                field.IsPublic = true;
+                        foreach (var method in type.Methods)
+                            method.IsPublic = true;
+                    }
+                    assembly.Write(target + ".tmp");
+                }
+                File.Delete(target);
+                File.Move(target + ".tmp", target);
+                Log.LogMessage(Microsoft.Build.Framework.MessageImportance.High, "Publicized " + Path.GetFileName(file));
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PublicizeGame" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="CheckManaged">
+    <PropertyGroup>
+      <OpenFolder>$(MSBuildThisFileDirectory)obj/open</OpenFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <Inner Include="$(Managed)/Assembly-CSharp*.dll;$(Managed)/Facepunch.*.dll;$(Managed)/Rust.*.dll" />
+    </ItemGroup>
+    <Publicize Files="@(Inner)" Folder="$(OpenFolder)" Cecil="$(Managed)/Mono.Cecil.dll" />
+    <ItemGroup>
+      <Reference Remove="@(Inner)" />
+      <Reference Include="@(Inner->'$(OpenFolder)/%(Filename)%(Extension)')" Private="false" />
+    </ItemGroup>
+  </Target>
+</Project>

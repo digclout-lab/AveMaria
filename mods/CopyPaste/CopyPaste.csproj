@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CopyPaste</AssemblyName>
+    <Version>4.3.3</Version>
+    <Authors>misticos; Harmony port: AveMaria</Authors>
+  </PropertyGroup>
+  <Import Project="../Shared/Mod.props" />
+</Project>

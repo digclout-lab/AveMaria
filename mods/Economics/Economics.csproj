@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Economics</AssemblyName>
+    <Version>3.9.2</Version>
+    <Authors>Wulf, MrBlue; Harmony port: AveMaria</Authors>
+  </PropertyGroup>
+  <Import Project="../Shared/Mod.props" />
+</Project>

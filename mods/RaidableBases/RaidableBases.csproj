@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RaidableBases</AssemblyName>
+    <Version>3.2.8</Version>
+    <Authors>nivex; Harmony port: AveMaria</Authors>
+  </PropertyGroup>
+  <Import Project="../Shared/Mod.props" />
+</Project>

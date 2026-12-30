@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BetterChat</AssemblyName>
+    <Version>5.2.15</Version>
+    <Authors>LaserHydra; Harmony port: AveMaria</Authors>
+  </PropertyGroup>
+  <Import Project="../Shared/Mod.props" />
+</Project>

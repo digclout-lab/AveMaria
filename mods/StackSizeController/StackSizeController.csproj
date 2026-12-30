@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>StackSizeController</AssemblyName>
+    <Version>4.1.3</Version>
+    <Authors>AnExiledDev; Harmony port: AveMaria</Authors>
+  </PropertyGroup>
+  <Import Project="../Shared/Mod.props" />
+</Project>

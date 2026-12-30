@@ -1,0 +1,26 @@
+<Project>
+  <!-- Спільне для всіх модів. Збірка: dotnet build -c Release -p:Managed="<тека сервера>/RustDedicated_Data/Managed" -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);MSB3277;CS0649;CS0169;CS0414;CS8632</NoWarn>
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <NoCompilerStandardLib>true</NoCompilerStandardLib>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Managed Condition="'$(Managed)' == ''">$(RUST_MANAGED)</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Managed)/*.dll" Private="false" />
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="lang/*.json" LogicalName="lang/%(Filename)" />
+  </ItemGroup>
+  <Target Name="CheckManaged" Condition="!Exists('$(Managed)/Assembly-CSharp.dll')">
+    <Error Text="Вкажи теку Managed сервера Rust: -p:Managed=&quot;...\RustDedicated_Data\Managed&quot;" />
+  </Target>
+  <Import Project="Publicize.targets" />
+</Project>

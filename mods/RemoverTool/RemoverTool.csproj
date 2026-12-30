@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RemoverTool</AssemblyName>
+    <Version>4.3.48</Version>
+    <Authors>Reneb/Fuji/Arainrr/Tryhard; Harmony port: AveMaria</Authors>
+  </PropertyGroup>
+  <Import Project="../Shared/Mod.props" />
+</Project>
