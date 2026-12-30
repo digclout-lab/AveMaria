@@ -110,7 +110,7 @@ node tools/strings.mjs
 - `tests/FakeRust` simulates `RustDedicated.exe`, so the tests do not need the game.
 - Do not run the panel via `dotnet run`: when you close it, it will also shut down the Rust servers.
 - Write new interface text in Ukrainian as `tr('Текст')`. `node tools/strings.mjs` shows what is missing from the translations.
-- **New release:** `release.cmd 1.2.3` checks the code and puts `AveMaria-win-x64.zip` and the `.dll` files of all mods in the `release` folder. Then run `git tag v1.2.3` and `git push origin main v1.2.3`, and add all files to a new release on GitHub. Do not change the file names: the panel uses them to find updates. The mods need the game files: set `RUST_MANAGED` to the `RustDedicated_Data\Managed` folder of a server.
+- **Mods:** `mods\build.cmd` builds all mods into `mods/bin`. They need the game files: set `RUST_MANAGED` to the `RustDedicated_Data\Managed` folder of a server.
 
 ## License
 
