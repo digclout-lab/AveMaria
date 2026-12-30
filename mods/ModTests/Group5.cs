@@ -28,7 +28,12 @@ namespace Oxide.Plugins
             Run("perms.grant group default teleports.town");
             Check("not on the ground", Contains(Say(_anna, "/sethome base"), "foundation"));
 
-            BuildingBlock block = Build(Foundation, Near(12, 0), _anna);
+            // Фундамент має бути над землею: гравця під землею гра вбиває
+            Vector3 spot = Near(12, 0);
+            for (int x = -2; x <= 2; x++)
+                for (int z = -2; z <= 2; z++)
+                    spot.y = Mathf.Max(spot.y, TerrainMeta.HeightMap.GetHeight(spot + new Vector3(x, 0, z)) + 0.1f);
+            BuildingBlock block = Build(Foundation, spot, _anna);
             Vector3 floor = block.transform.position + Vector3.up * 0.15f;
             yield return new WaitForSeconds(0.5f);
             Put(_anna, floor);
