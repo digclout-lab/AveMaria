@@ -1,41 +1,41 @@
-# Kits: Harmony-мод
+# Kits: Harmony mod for Rust
 
-Набори предметів для гравців Rust. Працює без uMod. Перероблено з плагіна [Kits](https://umod.org/plugins/rust-kits) 4.4.10 (автор k1lly0u, ліцензія MIT).
+Item kits for Rust players. Works without uMod. Based on the [Kits](https://umod.org/plugins/rust-kits) 4.4.10 plugin (by k1lly0u, MIT license).
 
-## Встановлення
+## Installation
 
-У панелі відкрий сервер → «Плагіни» → «Встановити з GitHub» і вкажи цей репозиторій: тоді панель стежитиме за оновленнями. Або «Завантажити .dll» і вибери `Kits.dll` з цієї теки. Перезапускати сервер не треба.
+In the panel, open the server, go to the **Plugins** tab, click **Install from GitHub** and enter `digclout-lab/AveMaria`: the panel will then watch for updates. Or click **Upload .dll** and select the `Kits.dll` file from this folder. You do not need to restart the server.
 
-Якщо на сервері є плагін Kits для uMod, спершу вимкни його: обидва займають команду `/kit`. Набори, налаштування й лічильники uMod-версії мод скопіює сам під час першого запуску.
+If the server has the Kits plugin for uMod, disable it first: both use the `/kit` command. When the mod starts for the first time, it copies the kits, settings and counters of the uMod version.
 
-## Як створити набір
+## How to create a kit
 
-1. Стань власником сервера: `ownerid <твій SteamID>` у консолі, потім `server.writecfg` і зайди на сервер знову.
-2. Поклади в інвентар те, що має бути в наборі.
-3. Напиши в чат `/kit new`, введи назву, натисни «Скопіювати предмети з інвентарю мого персонажа», потім «Зберегти».
+1. Become the server owner: enter `ownerid <your SteamID>` in the console, then `server.writecfg`, and rejoin the server.
+2. Put the items that should be in the kit into your inventory.
+3. Type `/kit new` in the chat, enter a name, click **Copy items from my inventory**, then **Save**.
 
-## Мови
+## Languages
 
-Меню й повідомлення показуються мовою, вибраною у грі гравця. Є всі мови гри, переклад зроблено через DeepL. Для піратської англійської (en-PT) показується звичайна.
+The menu and messages are shown in the language the player has selected in the game. All game languages are supported, translated with DeepL. For Pirate English (en-PT), regular English is shown.
 
-## Команди в чаті
+## Chat commands
 
-| Команда | Що робить |
+| Command | What it does |
 |---|---|
-| `/kit` | меню наборів |
-| `/kit назва` | взяти набір (назву з пробілами бери в лапки) |
-| `/kit new`, `/kit edit назва`, `/kit delete назва` | створити, змінити, видалити |
-| `/kit list` | список наборів |
-| `/kit give гравець назва` | видати набір гравцю |
-| `/kit givenpc назва` | видати набір NPC, на якого дивишся |
-| `/kit resetuses гравець назва`, `/kit reset` | обнулити лічильники одного гравця або всіх |
-| `/kit autokit` | гравець вмикає чи вимикає собі автонабір, якщо це дозволено в налаштуваннях |
+| `/kit` | open the kit menu |
+| `/kit name` | claim a kit (put names with spaces in quotation marks) |
+| `/kit new`, `/kit edit name`, `/kit delete name` | create, edit or delete a kit |
+| `/kit list` | list the kits |
+| `/kit give player name` | give a kit to a player |
+| `/kit givenpc name` | give a kit to the NPC you are looking at |
+| `/kit resetuses player name`, `/kit reset` | reset the counters of one player or of all players |
+| `/kit autokit` | turn the kit after respawn on or off for yourself, if the settings allow it |
 
-У консолі панелі працюють `kit list`, `kit give`, `kit delete`, `kit reset`, `kit resetuses`.
+The panel console supports `kit list`, `kit give`, `kit delete`, `kit reset` and `kit resetuses`.
 
-## Права
+## Permissions
 
-Власники сервера (`ownerid`) керують наборами одразу. Решта прав видається в консолі:
+Server owners (`ownerid`) can manage kits right away. Other permissions are granted in the console:
 
 ```
 kits.grant user 76561198000000000 kits.vip
@@ -45,33 +45,33 @@ kits.grant group vip kits.vip
 kits.perms
 ```
 
-Група `default` діє для всіх гравців. Право `kits.admin` дозволяє керувати наборами.
+The `default` group applies to all players. The `kits.admin` permission allows managing kits.
 
-## Файли
+## Files
 
-Тека `HarmonyConfig/Kits` поруч із `RustDedicated.exe`:
+The files are in the `HarmonyConfig/Kits` folder next to `RustDedicated.exe`:
 
-- `config.json`: команда, автонабори, паузи після вайпу, кольори меню;
-- `kits_data.json`: набори;
-- `player_data.json`: лічильники гравців;
-- `permissions.json`: права;
-- `lang`: власні тексти. Створи файл мови, наприклад `lang/uk.json`, і впиши лише рядки, які хочеш змінити: `{ "UI.Title": "Мої набори" }`. Назви рядків є в `mods/Kits/lang/en.json`.
+- `config.json`: command, kits after respawn, cooldowns after a wipe, menu colors;
+- `kits_data.json`: kits;
+- `player_data.json`: player counters;
+- `permissions.json`: permissions;
+- `lang`: your own texts. Create a language file, for example `lang/en.json`, and add only the lines you want to change: `{ "UI.Title": "My kits" }`. The line names are in `mods/Kits/lang/en.json`.
 
-Після ручної зміни файлів вимкни й увімкни мод у панелі.
+After changing the files manually, turn the mod off and on again in the panel.
 
-## Чим відрізняється від uMod-версії
+## Differences from the uMod version
 
-- Плата за набір лише брухтом (Scrap). ServerRewards та Economics є тільки в uMod.
-- Будівлі з CopyPaste не вставляються.
-- Меню від HumanNPC саме не відкривається: інший мод має викликати `Kits.Instance.OnUseNPC`.
-- Немає перетворення дуже старих даних (версії до 4.0).
-- Права й групи свої, групи з uMod не читаються.
-- Платні скіни, яких гравець не має, замінюються звичайними. Перевіряє сама гра, плагін PlayerDLCAPI не потрібен.
+- Kits can only be paid for with Scrap. ServerRewards and Economics exist only in uMod.
+- CopyPaste buildings are not supported.
+- The menu does not open from HumanNPC on its own: another mod must call `Kits.Instance.OnUseNPC`.
+- Very old data (versions before 4.0) is not converted.
+- The mod has its own permissions and groups; uMod groups are not read.
+- Paid skins that the player does not own are replaced with default ones. The game checks this itself, so the PlayerDLCAPI plugin is not needed.
 
-## Збірка
+## Building
 
 ```powershell
-dotnet build -c Release -o bin -p:Managed="F:\шлях\до\сервера\RustDedicated_Data\Managed"
+dotnet build -c Release -o bin -p:Managed="C:\path\to\server\RustDedicated_Data\Managed"
 ```
 
-Після великих оновлень Rust мод може знадобитися зібрати знову.
+After major Rust updates, the mod may need to be rebuilt.
