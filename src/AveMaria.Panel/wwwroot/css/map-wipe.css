@@ -1,1 +1,7 @@
-/* map-wipe */
+.wipe-data { display: grid; gap: 8px; max-height: 320px; overflow: auto; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--well); }
+.wipe-data .check { align-items: flex-start; overflow-wrap: anywhere; }
+.wipe-data input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: var(--mint); }
+.wipe-list { margin: 4px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.wipe-hint { display: block; }
+.wipe-queue { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px 16px; align-items: end; }
+@media (max-width: 480px) { .wipe-queue { grid-template-columns: minmax(0, 1fr); } }
