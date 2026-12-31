@@ -3,7 +3,7 @@ import * as config from './config.js';
 import { LANGS, lang, setLang, tr, trServer } from './i18n.js';
 import { areaChart, donut, gauge, icon, led, spark } from './charts.js';
 import { act, api, card, gb, h, isLive, openDialog, run, toast, ui } from './ui.js';
-import { drawAccess } from './access.js';
+import { changeOwnPassword, drawAccess } from './access.js';
 import { drawAutomation } from './automation.js';
 import { drawBackups } from './backups.js';
 import { drawMap } from './map.js';
@@ -19,8 +19,12 @@ const TABS = {
   console: tr('Консоль'), players: tr('Гравці'), map: tr('Карта'), settings: tr('Налаштування'), cfg: 'server.cfg', mods: tr('Моди'), plugins: tr('Плагіни'),
   permissions: tr('Права'), backups: tr('Копії'), automation: tr('Автоматика'),
 };
+/** Модератор бачить лише ці вкладки. Решту запитів йому однаково заборонить сервер. */
+const MODERATOR_TABS = ['console', 'players'];
+const isAdmin = () => ui.user?.role === 'admin';
+const mayOpen = tab => isAdmin() || MODERATOR_TABS.includes(tab);
 /** Права uMod потрібні лише серверу з uMod. */
-const tabsOf = s => Object.entries(TABS).filter(([k]) => k !== 'permissions' || s.oxideVersion);
+const tabsOf = s => Object.entries(TABS).filter(([k]) => mayOpen(k) && (k !== 'permissions' || s.oxideVersion));
 const LEVELS = { 'Procedural Map': tr('Процедурна'), CraggyIsland: 'Craggy Island' };
 
 let data = null;      // останній /api/overview
@@ -34,7 +38,7 @@ let checkedAt = 0;
 
 const brand = () => h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'AveMaria');
 
-const route = () => { const [id, tab] = location.hash.replace(/^#\/?/, '').split('/'); return { id, tab: TABS[tab] ? tab : 'console' }; };
+const route = () => { const [id, tab] = location.hash.replace(/^#\/?/, '').split('/'); return { id, tab: TABS[tab] && mayOpen(tab) ? tab : 'console' }; };
 const go = (id, tab = 'console') => { location.hash = tab ? `#/${id}/${tab}` : `#/${id}`; };
 const current = () => data?.servers.find(s => s.id === route().id);
 
@@ -50,9 +54,24 @@ function chooseLang() {
 
 // ---- Вхід ----
 
-async function showGate(configured) {
-  shell = null; view = ''; cleanup?.(); cleanup = null;
+/** Дізнається, хто увійшов, і показує панель або вхід. */
+async function enter() {
+  const session = await api('GET', '/session');
+  if (!session.signedIn) return showGate(session);
+  ui.user = { name: session.name, role: session.role };
+  await refresh();
+}
+
+async function showGate(session) {
+  // Наступним може ввійти інший користувач, тому від попереднього нічого не лишаємо.
+  shell = null; view = ''; cleanup?.(); cleanup = null; data = null; update = null; checkedAt = 0; ui.user = null;
   document.querySelectorAll('dialog').forEach(d => d.close());
+  const { configured, local, askName } = session ?? await api('GET', '/session');
+  if (!configured && !local) {
+    root.replaceChildren(h('div', { class: 'gate' }, h('div', { class: 'card stack' }, brand(), h('p', {}, tr('Спершу створіть пароль на ПК, де працює панель.')), langButton())));
+    return;
+  }
+  const name = askName && configured && h('input', { type: 'text', required: true, maxLength: 32, autocomplete: 'username', autocapitalize: 'none', spellcheck: false });
   const message = h('p', { class: 'error', role: 'alert', hidden: true });
   const input = h('input', { type: 'password', required: true, minLength: configured ? 0 : 8, autocomplete: configured ? 'current-password' : 'new-password' });
   const button = h('button', { class: 'primary' }, configured ? tr('Увійти') : tr('Створити пароль'));
@@ -62,16 +81,17 @@ async function showGate(configured) {
       async onsubmit(e) {
         e.preventDefault();
         button.disabled = true;
-        try { await api('POST', configured ? '/login' : '/setup', { password: input.value }); await refresh(); }
-        catch (err) { message.textContent = err.message; message.hidden = false; }
+        try { await api('POST', configured ? '/login' : '/setup', { name: name ? name.value : null, password: input.value }); await enter(); }
+        catch (err) { message.textContent = err.message; message.hidden = false; input.select(); }
         finally { button.disabled = false; }
       },
     },
     brand(),
     h('p', { class: 'dim' }, configured ? tr('Керування серверами Rust на цьому ПК.') : tr('Створіть пароль для панелі. Його потрібно буде вводити під час входу.')),
+    name && h('label', { class: 'field' }, h('span', {}, tr('Імʼя')), name),
     h('label', { class: 'field' }, h('span', {}, tr('Пароль')), input, configured ? null : h('span', { class: 'small dim' }, tr('Щонайменше 8 символів'))),
     message, button, langButton())));
-  input.focus();
+  (name || input).focus();
 }
 
 // ---- Каркас ----
@@ -97,19 +117,23 @@ const badge = s => h('span', { class: 'badge ' + (s.restartPending ? 'bad' : s.s
 function renderNav() {
   const { id, tab } = route();
   const link = (href, current, ...content) => h('a', { href, 'aria-current': current ? 'page' : null }, content);
-  patch(shell.nav, [id, tab, update, data.servers.map(s => [s.id, s.settings.name, s.color, s.state, s.players])], () => [
-    brand(),
+  const admin = isAdmin();
+  // На телефоні меню згорнуте, доки його не відкрили.
+  const menu = () => h('button', { type: 'button', class: 'menu', 'aria-expanded': String(shell.nav.classList.contains('open')), onclick: e => e.currentTarget.setAttribute('aria-expanded', String(shell.nav.classList.toggle('open'))) }, tr('Меню'));
+  patch(shell.nav, [id, tab, ui.user, update, data.servers.map(s => [s.id, s.settings.name, s.color, s.state, s.players])], () => [
+    h('div', { class: 'brand' }, ...brand().childNodes, menu()),
     link('#/', !id, icon('overview'), tr('Огляд')),
-    link('#/new', id === 'new', icon('add'), tr('Новий сервер')),
-    link('#/access', id === 'access', icon('access'), tr('Доступ')),
+    admin && link('#/new', id === 'new', icon('add'), tr('Новий сервер')),
+    admin && link('#/access', id === 'access', icon('access'), tr('Доступ')),
     data.servers.length ? h('div', { class: 'group' }, tr('Сервери')) : null,
     ...data.servers.map(s => link(`#/${s.id}/${current() ? tab : 'console'}`, s.id === id,
       h('span', { class: `chip tone${s.color}` }), h('span', { class: 'name' }, s.settings.name),
       h('small', {}, s.state === 'running' ? `${s.players}/${s.settings.maxPlayers}` : isLive(s) || s.state === 'installing' ? '…' : tr('вимк.')))),
     h('div', { class: 'foot' },
       update?.available && h('button', { class: 'primary', onclick: showUpdate }, icon('update'), tr`Оновити до ${update.latest}`),
-      langButton(), h('button', { class: 'item-link', onclick: async () => { await api('POST', '/logout'); showGate(true); } }, icon('exit'), tr('Вийти')),
-      h('button', { class: 'item-link', onclick: confirmClose }, icon('stop'), tr('Закрити панель')),
+      langButton(), !admin && h('button', { class: 'item-link', onclick: changeOwnPassword }, icon('access'), tr('Змінити пароль')),
+      h('button', { class: 'item-link', title: ui.user.name, onclick: async () => { await api('POST', '/logout'); showGate(); } }, icon('exit'), tr('Вийти')),
+      admin && h('button', { class: 'item-link', onclick: confirmClose }, icon('stop'), tr('Закрити панель')),
       update && h('button', { class: 'item-link small dim', title: tr('Перевірити оновлення'), onclick: e => run(e.currentTarget, async () => { await checkUpdate(true); showUpdate(); }) }, tr`Версія ${update.current}`)),
   ]);
 }
@@ -159,6 +183,7 @@ function confirmClose() {
 function renderMain() {
   const { id, tab } = route();
   const s = current();
+  if (!isAdmin() && ['new', 'access'].includes(id)) return location.replace('#/');
   if (id === 'new') return draw('new', drawNew);
   if (id === 'access') return draw('access', () => { const body = h('div', { class: 'stack page' }); shell.main.replaceChildren(body); drawAccess(body); });
   if (!s) {
@@ -192,16 +217,16 @@ function draw(key, fn) {
 }
 
 function serverButtons(s) {
-  const post = action => () => api('POST', `/servers/${s.id}/${action}`);
+  const post = action => () => api('POST', `/servers/${s.id}/${action}`), admin = isAdmin();
   return {
-    notInstalled: () => [act(tr('Встановити'), 'primary', post('install'), null, 'update')],
-    installing: () => [act(tr('Скасувати'), '', post('cancel'))],
+    notInstalled: () => [admin && act(tr('Встановити'), 'primary', post('install'), null, 'update')],
+    installing: () => [admin && act(tr('Скасувати'), '', post('cancel'))],
     stopped: () => s.restartPending ? [act(tr('Скасувати перезапуск'), '', post('stop'))]
-      : [act(tr('Оновити Rust'), '', post('install'), null, 'update'), act(tr('Запустити'), 'primary', post('start'), null, 'play')],
+      : [admin && act(tr('Оновити Rust'), '', post('install'), null, 'update'), act(tr('Запустити'), 'primary', post('start'), null, 'play')],
     starting: () => [act(tr('Зупинити'), '', post('stop'), null, 'stop')],
     running: () => [act(tr('Перезапустити'), '', post('restart'), null, 'restart'), act(tr('Зупинити'), '', post('stop'), null, 'stop')],
     stopping: () => [],
-  }[s.state]();
+  }[s.state]().filter(Boolean);
 }
 
 function renderHead(s) {
@@ -232,7 +257,7 @@ function drawOverview() {
   const o = shell.overview = { chart, kpis: h('div', { class: 'kpis' }), ram: h('div'), cores: h('section', { class: 'card' }), memory: h('section', { class: 'card' }), cards: h('div', { class: 'cards' }), servers: {} };
   shell.main.replaceChildren(h('div', { class: 'stack' },
     h('div', { class: 'row spread' }, h('div', {}, h('h2', {}, tr('Огляд')), h('p', { class: 'dim small' }, tr('Навантаження ПК і всі сервери Rust.'))),
-      h('button', { class: 'primary', onclick: () => go('new', '') }, icon('add'), tr('Створити сервер'))),
+      isAdmin() && h('button', { class: 'primary', onclick: () => go('new', '') }, icon('add'), tr('Створити сервер'))),
     h('section', { class: 'card hero' }, h('div', {}, o.kpis, chart.el), o.ram),
     h('div', { class: 'duo' }, o.cores, o.memory), o.cards));
 }
@@ -271,7 +296,7 @@ function updateOverview() {
 
   patch(o.cards, servers.map(s => s.id), () => {
     o.servers = {};
-    if (!servers.length) return card(h('h3', {}, tr('Серверів ще немає')), h('p', { class: 'dim' }, tr('Створіть перший сервер: задайте назву, карту, ядра й памʼять. Панель сама завантажить Rust.')));
+    if (!servers.length) return card(h('h3', {}, tr('Серверів ще немає')), h('p', { class: 'dim' }, !isAdmin() ? tr('Їх створює адміністратор.') : tr('Створіть перший сервер: задайте назву, карту, ядра й памʼять. Панель сама завантажить Rust.')));
     return servers.map(s => (o.servers[s.id] = h('section', { class: `card stack tone${s.color}` }, h('div'), h('div', { class: 'stack' }), h('div', { class: 'row' }))));
   });
   for (const s of servers) {
@@ -302,7 +327,7 @@ function drawConsole(s, body) {
   });
   const send = h('button', { class: 'primary' }, tr('Надіслати'));
   shell.aside = h('aside', { class: 'card' });
-  body.append(h('div', { class: 'card terminal' }, out, h('form', {
+  body.append(h('div', { class: 'card terminal' }, out, isAdmin() && h('form', {
     class: 'prompt',
     async onsubmit(e) {
       e.preventDefault();
@@ -995,7 +1020,7 @@ function drawHarmony(s, body) {
 
 Object.assign(ui, {
   refresh: async () => { if (shell) await refresh(); },
-  signIn: () => showGate(true),
+  signIn: () => { if (shell || !root.firstChild) showGate(); }, // кілька відмов поспіль не мають стирати вже введене
   overview: () => data,
   server: () => current(),
   onTick: fn => { shell.tick = fn; },
@@ -1006,15 +1031,15 @@ let refreshing = null;
 function refresh() { return refreshing ??= doRefresh().finally(() => { refreshing = null; }); }
 async function doRefresh() {
   data = await api('GET', '/overview');
-  if (Date.now() - checkedAt > 3600000) { checkedAt = Date.now(); checkUpdate().catch(() => { /* немає інтернету */ }); }
+  if (!ui.user) return; // тим часом вийшли з панелі
+  if (isAdmin() && Date.now() - checkedAt > 3600000) { checkedAt = Date.now(); checkUpdate().catch(() => { /* немає інтернету */ }); }
   if (!shell) buildShell();
   renderNav(); renderMain();
 }
 
-window.addEventListener('hashchange', () => { if (data && shell) { renderNav(); renderMain(); } });
+window.addEventListener('hashchange', () => { if (data && shell) { shell.nav.classList.remove('open'); renderNav(); renderMain(); } });
 
-const session = await api('GET', '/session');
-if (session.signedIn) await refresh(); else showGate(session.configured);
+await enter();
 
 let offline = false;
 setInterval(async () => {

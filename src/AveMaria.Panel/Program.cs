@@ -1,9 +1,6 @@
-using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AveMaria.Panel;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 
 if (args is [Updater.ApplyFlag, ..]) { Updater.Apply(args); return; }
@@ -36,27 +33,18 @@ builder.Services.AddSingleton<PluginService>();
 builder.Services.AddSingleton<GitHubReleases>();
 builder.Services.AddSingleton<HarmonyUpdates>();
 builder.Services.AddSingleton<Updater>();
-builder.Services.AddSingleton<PasswordStore>();
 builder.Services.AddSingleton<ServerManager>();
 builder.Services.AddSingleton<Scheduler>();
 builder.Services.AddHostedService(p => p.GetRequiredService<Scheduler>());
-builder.Services.AddBackups().AddAutostart().AddDiscord().AddWipes().AddMapPreview().AddMapBuilder().AddPlayers().AddAutoUpdate().AddCustomMaps().AddOxidePermissions().AddRemoteAccess();
+builder.Services.AddBackups().AddAutostart().AddDiscord().AddWipes().AddMapPreview().AddMapBuilder().AddPlayers().AddAutoUpdate().AddCustomMaps().AddOxidePermissions().AddRemoteAccess(port);
 builder.Services.AddDataProtection().SetApplicationName("AveMaria")
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(store.Root, "keys"))).ProtectKeysWithDpapi();
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
-{
-    o.Cookie.Name = "avemaria";
-    o.Cookie.HttpOnly = true;
-    o.Cookie.SameSite = SameSiteMode.Strict;
-    o.ExpireTimeSpan = TimeSpan.FromDays(14);
-    o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = 401; return Task.CompletedTask; };
-});
-builder.Services.AddAuthorization();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 
 var app = builder.Build();
 var servers = app.Services.GetRequiredService<ServerManager>(); // одразу підхоплює сервери, що вже працюють
 
+app.UseHostCheck();
 app.Use(async (ctx, next) =>
 {
     ctx.Response.Headers.ContentSecurityPolicy = "default-src 'self'; frame-ancestors 'none'";
@@ -86,23 +74,18 @@ app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache" });
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRevocation();
 
-// ---- Вхід ----
-app.MapGet("/api/session", (HttpContext c, PasswordStore p) =>
-    new { configured = p.Configured, signedIn = c.User.Identity?.IsAuthenticated == true });
-app.MapPost("/api/setup", async (HttpContext c, PasswordStore p, PasswordBody b) => { await p.SetupAsync(b.Password); await SignIn(c); });
-app.MapPost("/api/login", async (HttpContext c, PasswordStore p, PasswordBody b) => { await p.VerifyAsync(b.Password); await SignIn(c); });
-app.MapPost("/api/logout", (HttpContext c) => c.SignOutAsync());
-
+app.MapSignIn();
 var api = app.MapGroup("/api").RequireAuthorization();
 
 // ---- Сервери ----
-api.MapGet("/overview", () => new
+api.MapGet("/overview", (HttpContext c) => new
 {
     machine = new { cpuCount = Machine.CpuCount, cpuPercent = Machine.CpuPercent(), totalRamMb = Machine.TotalRamMb, usedRamMb = Machine.UsedRamMb, cpuHistory = servers.CpuHistory.Points },
     historySeconds = History.Seconds, historyCapacity = History.Capacity,
-    servers = servers.All.Select(View)
-});
+    servers = c.User.IsInRole(Roles.Admin) ? servers.All.Select(View) : servers.All.Select(ModeratorView)
+}).AllowModerator();
 api.MapGet("/defaults", () => servers.Defaults());
 api.MapPost("/warnings", (ServerSettings s, string? id) => servers.Warnings(id, s));
 api.MapPost("/servers", (ServerSettings s) => { var server = servers.Create(s); server.Install(); return View(server); });
@@ -110,9 +93,9 @@ api.MapPut("/servers/{id}", (string id, ServerSettings s) => { servers.Update(id
 api.MapPost("/servers/{id}/delete", (string id, DeleteBody b) => servers.Delete(id, b.Name));
 api.MapPost("/servers/{id}/install", (string id) => servers.Get(id).Install());
 api.MapPost("/servers/{id}/cancel", (string id) => servers.Get(id).CancelOperation());
-api.MapPost("/servers/{id}/start", (string id) => servers.Get(id).Start());
-api.MapPost("/servers/{id}/stop", (string id) => servers.Get(id).StopAsync());
-api.MapPost("/servers/{id}/restart", (string id) => servers.Get(id).RestartAsync());
+api.MapPost("/servers/{id}/start", (string id) => servers.Get(id).Start()).AllowModerator();
+api.MapPost("/servers/{id}/stop", (string id) => servers.Get(id).StopAsync()).AllowModerator();
+api.MapPost("/servers/{id}/restart", (string id) => servers.Get(id).RestartAsync()).AllowModerator();
 
 // ---- Консоль ----
 api.MapPost("/servers/{id}/command", (string id, CommandBody b) => servers.Get(id).CommandAsync(b.Command));
@@ -139,7 +122,7 @@ api.MapGet("/servers/{id}/console", async (string id, HttpContext c) =>
 
     Task Write(ConsoleLine l) => c.Response.WriteAsync(
         $"id: {l.Seq}\ndata: {JsonSerializer.Serialize(l, JsonSerializerOptions.Web)}\n\n", closing.Token);
-});
+}).AllowModerator();
 
 // ---- server.cfg ----
 api.MapGet("/servers/{id}/cfg", (string id) =>
@@ -212,7 +195,8 @@ api.MapPost("/shutdown", () => { _ = Task.Delay(300).ContinueWith(_ => app.Lifet
 Tray? tray = null;
 app.Lifetime.ApplicationStarted.Register(() =>
 {
-    tray = new Tray(app.Environment.WebRootPath, () => Desktop.Open(url), app.Lifetime.StopApplication);
+    _ = app.Services.GetRequiredService<RemoteAccess>().StartAsync();
+    if (builder.Configuration.GetValue("Tray", true)) tray = new Tray(app.Environment.WebRootPath, () => Desktop.Open(url), app.Lifetime.StopApplication);
     app.Services.GetRequiredService<Updater>().CleanUp();
     if (openBrowser) Desktop.Open(url);
 });
@@ -230,10 +214,6 @@ ServerInstance WithOxide(string id)
     return s.Config.OxideVersion is not null ? s : throw new PanelException("Спершу встановіть uMod на вкладці «Моди».");
 }
 
-static Task SignIn(HttpContext c) => c.SignInAsync(
-    new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "admin")], CookieAuthenticationDefaults.AuthenticationScheme)),
-    new AuthenticationProperties { IsPersistent = true });
-
 object View(ServerInstance s) => new
 {
     id = s.Config.Id, color = s.Config.Color, settings = s.Config.Settings, state = s.State, activity = s.Activity,
@@ -241,7 +221,15 @@ object View(ServerInstance s) => new
     autoStart = s.Config.AutoStart, restartPending = s.RestartPending, needsRestart = s.NeedsRestart, cpuHistory = s.CpuHistory.Points, dir = s.Dir
 };
 
-record PasswordBody(string Password);
+/// <summary>Без шляхів на диску, портів RCON і решти налаштувань: модератору вони не потрібні.</summary>
+object ModeratorView(ServerInstance s) => new
+{
+    id = s.Config.Id, color = s.Config.Color, state = s.State, activity = s.Activity,
+    settings = new { s.Config.Settings.Name, s.Config.Settings.GamePort, s.Config.Settings.MaxPlayers, s.Config.Settings.Cores, s.Config.Settings.MemoryMb },
+    oxideVersion = s.Config.OxideVersion, players = s.Players, fps = s.Fps, cpuPercent = s.CpuPercent, memoryMb = s.MemoryMb,
+    restartPending = s.RestartPending, needsRestart = s.NeedsRestart, cpuHistory = s.CpuHistory.Points
+};
+
 record CommandBody(string Command);
 record DeleteBody(string Name);
 record TextBody(string Text);
