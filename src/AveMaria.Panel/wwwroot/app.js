@@ -2,13 +2,25 @@ import * as cfg from './cfg.js';
 import * as config from './config.js';
 import { LANGS, lang, setLang, tr, trServer } from './i18n.js';
 import { areaChart, donut, gauge, icon, led, spark } from './charts.js';
+import { act, api, card, gb, h, isLive, openDialog, run, toast, ui } from './ui.js';
+import { drawAccess } from './access.js';
+import { drawAutomation } from './automation.js';
+import { drawBackups } from './backups.js';
+import { drawMap } from './map.js';
+import { drawPermissions } from './permissions.js';
+import { drawPlayers } from './players.js';
 
 const root = document.getElementById('app');
 const STATES = {
   notInstalled: tr('Не встановлено'), installing: tr('Встановлюється'), stopped: tr('Зупинено'),
   starting: tr('Запускається'), running: tr('Працює'), stopping: tr('Зупиняється'),
 };
-const TABS = { console: tr('Консоль'), settings: tr('Налаштування'), cfg: 'server.cfg', mods: tr('Моди'), plugins: tr('Плагіни') };
+const TABS = {
+  console: tr('Консоль'), players: tr('Гравці'), map: tr('Карта'), settings: tr('Налаштування'), cfg: 'server.cfg', mods: tr('Моди'), plugins: tr('Плагіни'),
+  permissions: tr('Права'), backups: tr('Копії'), automation: tr('Автоматика'),
+};
+/** Права uMod потрібні лише серверу з uMod. */
+const tabsOf = s => Object.entries(TABS).filter(([k]) => k !== 'permissions' || s.oxideVersion);
 const LEVELS = { 'Procedural Map': tr('Процедурна'), CraggyIsland: 'Craggy Island' };
 
 let data = null;      // останній /api/overview
@@ -20,67 +32,11 @@ let checkedAt = 0;
 
 // ---- Допоміжне ----
 
-function h(tag, props = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === 'class') el.className = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k in el && !k.startsWith('aria')) el[k] = v;
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  el.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
-  return el;
-}
-
-async function api(method, path, body) {
-  const raw = body instanceof Blob;
-  let res;
-  try {
-    res = await fetch('/api' + path, {
-      method,
-      headers: { 'X-Panel': '1', ...(body !== undefined && !raw ? { 'Content-Type': 'application/json' } : {}) },
-      body: body === undefined ? undefined : raw ? body : JSON.stringify(body),
-    });
-  } catch { throw new Error(tr('Панель не відповідає. Перевірте, чи запущено AveMaria.exe.')); }
-  if (res.status === 401) { showGate(true); throw new Error(tr('Увійдіть ще раз.')); }
-  const text = await res.text();
-  const json = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new Error(trServer(json?.error) ?? tr`Помилка панелі (${res.status}). Подробиці у файлі panel.log у теці data.`);
-  return json;
-}
-
-function toast(text, bad = false) {
-  const el = h('div', { class: bad ? 'bad' : '' }, text);
-  document.getElementById('toast').append(el);
-  setTimeout(() => el.remove(), bad ? 8000 : 3500);
-}
-
-/** Виконує дію кнопки: блокує її, показує помилку, оновлює дані. */
-async function run(button, action, done) {
-  if (button) button.disabled = true;
-  try {
-    const result = await action();
-    if (done) toast(done);
-    return result ?? true;
-  } catch (e) { toast(e.message, true); return null; }
-  finally { if (button) button.disabled = false; if (shell) refresh().catch(() => {}); }
-}
-const act = (label, cls, action, done, glyph) => h('button', { type: 'button', class: cls, onclick: e => run(e.currentTarget, action, done) }, glyph && icon(glyph), label);
-const card = (...content) => h('section', { class: 'card stack' }, content);
 const brand = () => h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'AveMaria');
 
-const gb = mb => (mb / 1024).toLocaleString(lang, { maximumFractionDigits: 1 });
 const route = () => { const [id, tab] = location.hash.replace(/^#\/?/, '').split('/'); return { id, tab: TABS[tab] ? tab : 'console' }; };
 const go = (id, tab = 'console') => { location.hash = tab ? `#/${id}/${tab}` : `#/${id}`; };
 const current = () => data?.servers.find(s => s.id === route().id);
-
-function openDialog(...content) {
-  const d = h('dialog', { onclose: () => d.remove() }, content);
-  document.body.append(d);
-  d.showModal();
-  return d;
-}
 
 const flag = code => h('img', { class: 'flag', src: `flags/${code}.svg`, alt: '' });
 const langButton = () => h('button', { type: 'button', class: 'item-link lang', 'aria-label': `${tr('Мова')}: ${LANGS[lang]}`, onclick: chooseLang }, flag(lang), LANGS[lang]);
@@ -135,7 +91,6 @@ function patch(node, value, build) {
   if (active) [...node.querySelectorAll('button, a')].find(b => b.textContent === active)?.focus();
 }
 
-const isLive = s => ['starting', 'running', 'stopping'].includes(s.state);
 const stateText = s => trServer(s.activity) ?? (s.restartPending ? tr('Збій, чекає на перезапуск') : STATES[s.state]);
 const badge = s => h('span', { class: 'badge ' + (s.restartPending ? 'bad' : s.state === 'running' ? 'ok' : ['installing', 'starting', 'stopping'].includes(s.state) ? 'warn' : '') }, stateText(s));
 
@@ -146,6 +101,7 @@ function renderNav() {
     brand(),
     link('#/', !id, icon('overview'), tr('Огляд')),
     link('#/new', id === 'new', icon('add'), tr('Новий сервер')),
+    link('#/access', id === 'access', icon('access'), tr('Доступ')),
     data.servers.length ? h('div', { class: 'group' }, tr('Сервери')) : null,
     ...data.servers.map(s => link(`#/${s.id}/${current() ? tab : 'console'}`, s.id === id,
       h('span', { class: `chip tone${s.color}` }), h('span', { class: 'name' }, s.settings.name),
@@ -204,21 +160,23 @@ function renderMain() {
   const { id, tab } = route();
   const s = current();
   if (id === 'new') return draw('new', drawNew);
+  if (id === 'access') return draw('access', () => { const body = h('div', { class: 'stack page' }); shell.main.replaceChildren(body); drawAccess(body); });
   if (!s) {
     if (id) return location.replace('#/');
     draw('overview', drawOverview);
     return updateOverview();
   }
   // Вкладка модів залежить від стану сервера, решта зберігає введене під час оновлень.
-  const key = `${id}/${tab}` + (tab === 'mods' ? `/${s.state}/${s.oxideVersion}` : tab === 'plugins' ? `/${s.oxideVersion}` : '');
+  const key = `${id}/${tab}` + (tab === 'mods' ? `/${s.state}/${s.oxideVersion}` : ['plugins', 'permissions'].includes(tab) ? `/${s.oxideVersion}` : '');
   draw(key, () => {
     shell.head = h('div');
     shell.aside = shell.tick = null;
     const body = h('div', { class: tab === 'console' ? 'live' : tab === 'plugins' && s.oxideVersion ? '' : 'stack page' });
     shell.main.replaceChildren(shell.head,
-      h('nav', { class: 'tabs', 'aria-label': tr('Розділи сервера') }, Object.entries(TABS).map(([k, label]) =>
+      h('nav', { class: 'tabs', 'aria-label': tr('Розділи сервера') }, tabsOf(s).map(([k, label]) =>
         h('a', { href: `#/${id}/${k}`, 'aria-current': k === tab ? 'page' : null }, icon(k), label))), body);
-    ({ console: drawConsole, settings: drawSettings, cfg: drawCfg, mods: drawMods, plugins: drawPlugins })[tab](s, body);
+    ({ console: drawConsole, settings: drawSettings, cfg: drawCfg, mods: drawMods, plugins: drawPlugins,
+      players: drawPlayers, map: drawMap, permissions: drawPermissions, backups: drawBackups, automation: drawAutomation })[tab](s, body);
   });
   renderHead(s);
   if (shell.aside) renderAside(s);
@@ -388,6 +346,7 @@ function settingsForm(values, id, submitLabel, onSubmit) {
     const d = new FormData(form);
     const n = k => Number(d.get(k));
     return {
+      ...values, // поля, які змінюють на інших вкладках
       name: d.get('name').trim(), description: d.get('description').trim(), level: d.get('level'),
       gamePort: n('gamePort'), queryPort: n('queryPort'), rconPort: n('rconPort'), appPort: n('appPort'),
       seed: n('seed'), worldSize: n('worldSize'), maxPlayers: n('maxPlayers'), saveInterval: n('saveInterval'),
@@ -1028,6 +987,15 @@ function drawHarmony(s, body) {
 }
 
 // ---- Оновлення ----
+
+Object.assign(ui, {
+  refresh: async () => { if (shell) await refresh(); },
+  signIn: () => showGate(true),
+  overview: () => data,
+  server: () => current(),
+  onTick: fn => { shell.tick = fn; },
+  onLeave: fn => { cleanup = fn; },
+});
 
 let refreshing = null;
 function refresh() { return refreshing ??= doRefresh().finally(() => { refreshing = null; }); }

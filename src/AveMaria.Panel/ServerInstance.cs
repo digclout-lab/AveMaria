@@ -37,6 +37,8 @@ public sealed class ServerInstance : IDisposable
     public string Dir => _store.ServerDir(Config.Id);
     public string ExePath => Path.Combine(Dir, "RustDedicated.exe");
     public string CfgPath => Path.Combine(Dir, "server", Identity, "cfg", "server.cfg");
+    /// <summary>Налаштування генерації карти (клас WorldConfig гри). Файлу немає: звичайна карта.</summary>
+    public string WorldConfigPath => Path.Combine(Dir, "server", Identity, "avemaria-world.json");
     string LogPath => Path.Combine(Dir, "avemaria.log");
 
     public int Players { get; private set; }
@@ -48,6 +50,14 @@ public sealed class ServerInstance : IDisposable
         && JsonSerializer.Serialize(_launched) != JsonSerializer.Serialize(Config.Settings);
     /// <summary>Пауза перед автоперезапуском (коротша в тестах).</summary>
     public TimeSpan RestartDelay { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>Подія для сповіщень: started, stopped, crashed, wiped, updated, failed.</summary>
+    public event Action<ServerInstance, string, string>? Event;
+    public void Raise(string kind, string text)
+    {
+        try { Event?.Invoke(this, kind, text); }
+        catch (Exception e) { Log.Add("error", e.Message); }
+    }
 
     public ServerInstance(ServerConfig config, ConfigStore store, SteamCmd steam, OxideService oxide)
     {
@@ -110,6 +120,8 @@ public sealed class ServerInstance : IDisposable
     IEnumerable<string> Arguments()
     {
         var s = Config.Settings;
+        string[] map = s.LevelUrl != "" ? ["+server.levelurl", s.LevelUrl]
+            : File.Exists(WorldConfigPath) ? ["+world.configfile", WorldConfigPath] : [];
         return
         [
             "-batchmode", "-nographics", "-logfile", LogPath,
@@ -118,7 +130,7 @@ public sealed class ServerInstance : IDisposable
             "+app.port", $"{s.AppPort}",
             "+server.identity", Identity, "+server.hostname", s.Name, "+server.description", s.Description,
             "+server.level", s.Level, "+server.seed", $"{s.Seed}", "+server.worldsize", $"{s.WorldSize}",
-            "+server.maxplayers", $"{s.MaxPlayers}", "+server.saveinterval", $"{s.SaveInterval}"
+            "+server.maxplayers", $"{s.MaxPlayers}", "+server.saveinterval", $"{s.SaveInterval}", .. map
         ];
     }
 
@@ -181,9 +193,14 @@ public sealed class ServerInstance : IDisposable
         p.Dispose();
         (Players, Fps, CpuPercent, MemoryMb, _launched) = (0, 0, 0, 0, null);
         Update(c => c with { Pid = null });
-        if (_intentional) Log.Add("panel", "Сервер зупинено.");
+        if (_intentional)
+        {
+            Log.Add("panel", "Сервер зупинено.");
+            Raise("stopped", "Сервер зупинено.");
+        }
         else
         {
+            Raise("crashed", $"Сервер несподівано завершився, код {code}.");
             Log.Add("error", $"Сервер несподівано завершився, код {code}.");
             if (nearLimit) Log.Add("error", "Імовірно, серверу забракло виділеної памʼяті.");
             ScheduleRestart();
@@ -279,6 +296,7 @@ public sealed class ServerInstance : IDisposable
                         {
                             State = ServerState.Running;
                             Log.Add("panel", "Сервер готовий.");
+                            Raise("started", "Сервер готовий.");
                         }
                         await Task.Delay(State == ServerState.Starting ? 1000 : 5000, ct);
                     }
@@ -373,9 +391,29 @@ public sealed class ServerInstance : IDisposable
             Log.Add("reply", reply.TrimEnd());
     }
 
+    /// <summary>Виконує команду без запису в консоль і повертає відповідь.</summary>
+    public async Task<string> QueryAsync(string command, TimeSpan? timeout = null)
+    {
+        if (_rcon is not { Connected: true } rcon)
+            throw new PanelException("Консоль приймає команди, коли сервер запущено. Зачекайте на завантаження світу.");
+        return await rcon.SendAsync(command, timeout ?? TimeSpan.FromSeconds(10)) ?? throw new PanelException("Сервер не відповів на команду.");
+    }
+
+    /// <summary>Пише повідомлення всім гравцям у чат.</summary>
+    public async Task SayAsync(string text)
+    {
+        text = string.Concat(text.Where(c => !char.IsControl(c) && c != '"')).Trim();
+        if (text == "") return;
+        await QueryAsync($"say \"{text}\"");
+        Log.Add("panel", $"Повідомлення гравцям: {text}");
+    }
+
     // ---- Встановлення та моди (лише на зупиненому сервері) ----
 
-    public void Install() => Background("Встановлення Rust", async ct =>
+    public void Install() => _ = InstallAsync();
+
+    /// <summary>Встановлює або оновлює Rust, а з ним і uMod. Завершується разом із роботою, помилку кидає далі.</summary>
+    public Task InstallAsync() => Background("Встановлення Rust", async ct =>
     {
         await _steam.InstallAsync(Dir, Log, t => Activity = t, ct);
         if (!File.Exists(ExePath)) throw new PanelException("SteamCMD завершився, але RustDedicated.exe не знайдено.");
@@ -390,7 +428,7 @@ public sealed class ServerInstance : IDisposable
         }
     });
 
-    public void InstallOxide() { RequireInstalled(); Background("Встановлення uMod", InstallOxide); }
+    public void InstallOxide() { RequireInstalled(); _ = Background("Встановлення uMod", InstallOxide); }
 
     async Task InstallOxide(CancellationToken ct)
     {
@@ -403,7 +441,7 @@ public sealed class ServerInstance : IDisposable
     public void RemoveOxide()
     {
         RequireInstalled();
-        Background("Видалення uMod", async ct =>
+        _ = Background("Видалення uMod", async ct =>
         {
             OxideService.RemoveFiles(Dir);
             // uMod підміняє файли гри. Доки оригінали не повернуто, сервер не можна запускати.
@@ -419,7 +457,16 @@ public sealed class ServerInstance : IDisposable
         if (State == ServerState.NotInstalled) throw new PanelException("Спершу встановіть сервер.");
     }
 
-    void Background(string title, Func<CancellationToken, Task> work)
+    /// <summary>
+    /// Довга робота з файлами зупиненого сервера. Доки вона триває, сервер не можна запустити.
+    /// Якщо сервер зайнятий або працює, кидає PanelException одразу. Помилку роботи записує в консоль і кидає далі.
+    /// </summary>
+    public Task WhileStoppedAsync(string title, Func<CancellationToken, Task> work) => Background(title, work);
+
+    /// <summary>Текст стану, який панель показує під час довгої роботи.</summary>
+    public void SetActivity(string text) => Activity = text;
+
+    Task Background(string title, Func<CancellationToken, Task> work)
     {
         var gate = Enter();
         if (State is not (ServerState.Stopped or ServerState.NotInstalled))
@@ -432,11 +479,11 @@ public sealed class ServerInstance : IDisposable
         State = ServerState.Installing;
         Activity = title;
         Log.Add("panel", title + "…");
-        _ = Task.Run(async () =>
+        var task = Task.Run(async () =>
         {
             try { await work(cts.Token); }
-            catch (OperationCanceledException) when (cts.IsCancellationRequested) { Log.Add("panel", $"{title}: скасовано."); }
-            catch (Exception e) { Log.Add("error", $"{title}: {e.Message}"); }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested) { Log.Add("panel", $"{title}: скасовано."); throw; }
+            catch (Exception e) { Log.Add("error", $"{title}: {e.Message}"); throw; }
             finally
             {
                 _operation = null;
@@ -445,6 +492,8 @@ public sealed class ServerInstance : IDisposable
                 gate.Dispose();
             }
         });
+        _ = task.ContinueWith(t => _ = t.Exception, TaskScheduler.Default); // помилку вже записано в консоль
+        return task;
     }
 
     public void CancelOperation() => _operation?.Cancel();

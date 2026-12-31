@@ -30,7 +30,7 @@ function read(s, i, quote, open) {
 
 export function keys() {
   const found = new Set();
-  for (const f of ['app.js', 'cfg.js', 'config.js', 'charts.js']) {
+  for (const f of fs.readdirSync(src + 'wwwroot').filter(f => f.endsWith('.js') && f !== 'i18n.js')) {
     const s = fs.readFileSync(`${src}wwwroot/${f}`, 'utf8');
     for (const m of s.matchAll(/\btr(?:\('|`)/g)) found.add(read(s, m.index + m[0].length, m[0].at(-1), m[0].at(-1) === '`' ? '${' : null));
   }

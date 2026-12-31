@@ -22,6 +22,8 @@ public record ServerSettings
     public int[] Cores { get; init; } = [];
     public int MemoryMb { get; init; } = 12288;
     public bool AutoRestart { get; init; } = true;
+    /// <summary>Посилання на власну карту .map. Порожнє: карту генерує гра.</summary>
+    public string LevelUrl { get; init; } = "";
 }
 
 /// <summary>Усе, що зберігається на диску для одного сервера.</summary>
@@ -33,6 +35,8 @@ public record ServerConfig
     public int Color { get; init; }
     public bool Installed { get; init; }
     public string? OxideVersion { get; init; }
+    /// <summary>Запускати сервер разом із панеллю.</summary>
+    public bool AutoStart { get; init; }
     public int? Pid { get; init; }
     public long PidStarted { get; init; }
 }

@@ -13,6 +13,8 @@ const ICONS = {
   overview: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', add: 'M12 5v14M5 12h14', exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   server: 'M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01', console: 'M4 5h16v14H4zM7 9l3 3-3 3M12 15h5', settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   mods: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9', plugins: 'M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3',
+  players: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6M17.5 14.5A6 6 0 0 1 21 20', map: 'M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7zM9 4v13M15 7v13',
+  permissions: 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 11h9M18 11v4', backups: 'M4 5h16v4H4zM6 9v10h12V9M10 13h4', automation: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M5 3L2 6M19 3l3 3', access: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   cfg: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
   play: 'M8 5l11 7-11 7z', stop: 'M7 7h10v10H7z', restart: 'M19 12a7 7 0 1 1-2-5M19 4v4h-4', update: 'M12 4v11M7 11l5 5 5-5M5 20h14', upload: 'M12 16V5M7 9l5-5 5 5M5 20h14',
 };

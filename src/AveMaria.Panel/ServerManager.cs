@@ -17,8 +17,18 @@ public sealed class ServerManager : IDisposable
     public ServerManager(ConfigStore store, SteamCmd steam, OxideService oxide)
     {
         (_store, _steam, _oxide) = (store, steam, oxide);
-        foreach (var c in store.LoadAll()) _servers[c.Id] = new ServerInstance(c, store, steam, oxide);
+        foreach (var c in store.LoadAll()) Add(c);
         _sampler = new Timer(_ => Sample(), null, TimeSpan.Zero, TimeSpan.FromSeconds(History.Seconds));
+    }
+
+    /// <summary>Події всіх серверів, див. ServerInstance.Event.</summary>
+    public event Action<ServerInstance, string, string>? Event;
+
+    ServerInstance Add(ServerConfig c)
+    {
+        var server = new ServerInstance(c, _store, _steam, _oxide);
+        server.Event += (s, kind, text) => Event?.Invoke(s, kind, text);
+        return _servers[c.Id] = server;
     }
 
     void Sample()
@@ -45,7 +55,7 @@ public sealed class ServerManager : IDisposable
                 Color = Enumerable.Range(0, 6).FirstOrDefault(i => !used.Contains(i), used.Count % 6)
             };
             _store.Save(config);
-            return _servers[config.Id] = new ServerInstance(config, _store, _steam, _oxide);
+            return Add(config);
         }
     }
 

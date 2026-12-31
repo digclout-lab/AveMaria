@@ -38,6 +38,9 @@ builder.Services.AddSingleton<HarmonyUpdates>();
 builder.Services.AddSingleton<Updater>();
 builder.Services.AddSingleton<PasswordStore>();
 builder.Services.AddSingleton<ServerManager>();
+builder.Services.AddSingleton<Scheduler>();
+builder.Services.AddHostedService(p => p.GetRequiredService<Scheduler>());
+builder.Services.AddBackups().AddAutostart().AddDiscord().AddWipes().AddMapPreview().AddMapBuilder().AddPlayers().AddAutoUpdate().AddCustomMaps().AddOxidePermissions().AddRemoteAccess();
 builder.Services.AddDataProtection().SetApplicationName("AveMaria")
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(store.Root, "keys"))).ProtectKeysWithDpapi();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
@@ -198,6 +201,9 @@ api.MapPost("/servers/{id}/harmony/github", (string id, RepoBody b, HarmonyUpdat
 api.MapPost("/servers/{id}/harmony/{name}/source", (string id, string name, RepoBody b, HarmonyUpdates u, CancellationToken ct) => u.SetSourceAsync(servers.Get(id), name, b.Repo, ct));
 api.MapPost("/servers/{id}/harmony/{name}/update", (string id, string name, HarmonyUpdates u, CancellationToken ct) => u.UpdateAsync(servers.Get(id), name, ct));
 
+// ---- Окремі можливості ----
+api.MapSchedules().MapBackups().MapAutostart().MapDiscord().MapWipes().MapMapPreview().MapMapBuilder().MapPlayers().MapAutoUpdate().MapCustomMaps().MapOxidePermissions().MapRemoteAccess();
+
 // ---- Панель ----
 api.MapGet("/update", (bool? fresh, Updater u, CancellationToken ct) => u.CheckAsync(fresh == true, ct));
 api.MapPost("/update", (Updater u) => u.StartAsync(CancellationToken.None));
@@ -232,7 +238,7 @@ object View(ServerInstance s) => new
 {
     id = s.Config.Id, color = s.Config.Color, settings = s.Config.Settings, state = s.State, activity = s.Activity,
     oxideVersion = s.Config.OxideVersion, players = s.Players, fps = s.Fps, cpuPercent = s.CpuPercent, memoryMb = s.MemoryMb,
-    restartPending = s.RestartPending, needsRestart = s.NeedsRestart, cpuHistory = s.CpuHistory.Points, dir = s.Dir
+    autoStart = s.Config.AutoStart, restartPending = s.RestartPending, needsRestart = s.NeedsRestart, cpuHistory = s.CpuHistory.Points, dir = s.Dir
 };
 
 record PasswordBody(string Password);
