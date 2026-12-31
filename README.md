@@ -25,7 +25,8 @@ The program does not have its own window. While it is running, its icon is in th
 | **Servers** | Create multiple servers, download and update Rust via SteamCMD, start, stop, restart automatically after a crash |
 | **Resources** | Separate processor cores and a memory limit for each server, load charts |
 | **Console** | Real-time server log and commands |
-| **server.cfg** | Fields, switches and tags instead of manual editing. Text mode is also available |
+| **server.cfg** | Three levels: Standard, Advanced (136 settings) and Pro (every game variable, searchable). Fields and switches instead of manual editing; text mode is also available |
+| **Plugin settings** | An Edit button next to every plugin and mod opens its JSON config as a form with search. Saving reloads the plugin on a running server |
 | **uMod** | Install uMod, search for plugins on umod.org and configure them |
 | **Harmony** | `.dll` mods without uMod: enable them on a running server, install and update them from GitHub |
 | **20 mods without uMod** | Kits, clans, shop, teleports, raidable bases, zombie hordes, convoy and more: our own Harmony mods and ports of popular plugins. See [the list](mods/README.md) |
@@ -57,6 +58,7 @@ What we plan to add to AveMaria. The order may change, and there are no fixed da
 
 ### Done
 
+- [x] **1.0.4:** an Edit button next to every plugin and Harmony mod opens its JSON settings as a form. `server.cfg` has three levels: Standard, Advanced and Pro, with a search over every game variable.
 - [x] **1.0.3:** install all Harmony mods of a repository at once; reload, enable, disable or delete several mods together. Maps that are no longer in Rust are removed from the list.
 - [x] **1.0.2:** [20 Harmony mods](mods/README.md) that work without uMod.
 - [x] **1.0.1:** on the first start, the panel uses the language of your browser. An icon in the system tray opens and closes the panel.

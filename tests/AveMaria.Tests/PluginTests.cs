@@ -12,7 +12,7 @@ public sealed class PluginTests : IDisposable
     public void Save_disable_update_enable_delete()
     {
         _plugins.Save(_dir, "Kits.cs", Source);
-        Assert.Equal(new PluginInfo("Kits", "Kits Pro", "Me", "1.2.3", true, false), Assert.Single(_plugins.List(_dir)));
+        Assert.Equal(new PluginInfo("Kits", "Kits Pro", "Me", "1.2.3", true), Assert.Single(_plugins.List(_dir)));
         _plugins.SetEnabled(_dir, "Kits", false);
         _plugins.Save(_dir, "Kits.cs", Source); // оновлення не вмикає вимкнений плагін
         Assert.False(Assert.Single(_plugins.List(_dir)).Enabled);

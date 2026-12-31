@@ -1,4 +1,5 @@
 import * as cfg from './cfg.js';
+import * as config from './config.js';
 import { LANGS, lang, setLang, tr, trServer } from './i18n.js';
 import { areaChart, donut, gauge, icon, led, spark } from './charts.js';
 
@@ -475,6 +476,11 @@ function confirmDelete(s) {
 
 // ---- server.cfg ----
 
+const LEVELS_CFG = [
+  ['standard', tr('Стандарт'), tr('Найпотрібніше для більшості серверів.')],
+  ['advanced', tr('Розширений'), tr('Стандарт і ще понад 80 параметрів: поранення, руйнування за матеріалами, NPC, поява ресурсів, ферма.')],
+  ['pro', tr('Профі'), tr('Усі параметри гри. Шукайте за назвою або словом з опису англійською.')],
+];
 const drafts = new Map(); // незбережені зміни переживають перехід між вкладками
 
 async function drawCfg(s, body) {
@@ -488,10 +494,14 @@ async function drawCfg(s, body) {
   let text = draft?.base === saved ? draft.text : saved;
   let lines = cfg.parse(text);
   let raw = false;
+  let level = LEVELS_CFG.some(([k]) => k === localStorage.getItem('cfgLevel')) ? localStorage.getItem('cfgLevel') : 'standard';
+  let game = null; // усі параметри гри, потрібні лише рівню «Профі»
 
   const content = h('div', { class: 'stack' });
   const status = h('span', { class: 'dim', 'aria-live': 'polite' });
   const filter = h('input', { type: 'search', placeholder: tr('Знайти параметр'), 'aria-label': tr('Знайти параметр'), oninput: () => applyFilter(), onkeydown: e => { if (e.key === 'Enter') e.preventDefault(); } });
+  const levels = h('div', { class: 'tabs levels', role: 'group', 'aria-label': tr('Рівень налаштувань') }, LEVELS_CFG.map(([key, title]) => h('button', { type: 'button', 'data-level': key, onclick: () => { level = key; localStorage.setItem('cfgLevel', key); render(); } }, title)));
+  const about = h('p', { class: 'small dim' });
   const mode = h('button', { type: 'button', onclick: () => { raw = !raw; lines = cfg.parse(text); render(); } });
   const save = h('button', { type: 'submit', class: 'primary' }, tr('Зберегти'));
   const apply = h('button', { type: 'button', onclick: () => submit(true) }, tr('Зберегти й застосувати'));
@@ -530,7 +540,7 @@ async function drawCfg(s, body) {
     function mark() { reset.hidden = same(own() ?? inherited); }
     mark();
     return h('div', { class: 'param', 'data-find': `${item.label} ${item.hint ?? ''} ${item.key}`.toLowerCase() },
-      h('div', {}, h('b', {}, item.label), item.hint && h('div', { class: 'small dim' }, item.hint), h('code', { class: 'small dim' }, item.key)),
+      h('div', {}, item.label === item.key ? h('code', {}, item.key) : h('b', {}, item.label), item.hint && h('div', { class: 'small dim' }, item.hint), item.label !== item.key && h('code', { class: 'small dim' }, item.key)),
       h('div', { class: 'row' }, reset, control));
   }
 
@@ -564,6 +574,26 @@ async function drawCfg(s, body) {
     return el;
   }
 
+  const groups = () => level === 'standard' ? cfg.GROUPS : [...cfg.GROUPS, ...cfg.ADVANCED];
+  const shown = () => new Set([...groups().flatMap(g => g.items.map(i => i.key)), ...(level === 'pro' && game ? game.map(i => i.key) : [])]);
+
+  /** Рівень «Профі»: решта параметрів гри, згорнута за першим словом назви. */
+  function allRows() {
+    const known = new Set(groups().flatMap(g => g.items.map(i => i.key)));
+    const rest = game.filter(i => !known.has(i.key));
+    const byName = Map.groupBy(rest, i => i.key.split('.')[0]);
+    return h('section', { class: 'card', id: 'cfg-all' }, h('h3', {}, tr`Усі параметри гри (${rest.length})`),
+      h('p', { class: 'small dim' }, tr('Пояснення написали розробники гри, тому вони англійською. Змінюйте лише те, що розумієте: деякі значення можуть зламати сервер.')),
+      h('div', { class: 'found' }),
+      h('div', { class: 'config by-name' }, [...byName].map(([name, items]) => {
+        const own = items.filter(i => cfg.get(lines, i.key) !== undefined).length;
+        const inside = h('div', { class: 'inside' });
+        const el = h('details', { ontoggle: () => { if (el.open && !inside.childNodes.length) inside.append(...items.map(row)); } },
+          h('summary', {}, h('b', {}, name), ' ', h('span', { class: 'small dim' }, items.length, own > 0 && tr`, у файлі: ${own}`)), inside);
+        return el;
+      })));
+  }
+
   function otherRow(l) {
     const replace = v => { const next = cfg.set([], l.name, v)[0]; update(lines.map(x => x === l ? next : x)); l = next; };
     const label = { 'aria-label': l.name };
@@ -589,7 +619,8 @@ async function drawCfg(s, body) {
     };
     const enter = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
     name.onkeydown = value.onkeydown = enter;
-    const rest = lines.filter(l => l.name && !cfg.KNOWN.has(l.name));
+    const known = shown();
+    const rest = lines.filter(l => l.name && !known.has(l.name));
     return h('section', { class: 'card' }, h('h3', {}, tr('Інші параметри')),
       h('p', { class: 'small dim' }, tr('Параметри, яких немає в групах вище. Для true і false зʼявиться перемикач.')),
       rest.map(otherRow), h('div', { class: 'add-param' }, name, value, h('button', { type: 'button', onclick: add }, tr('Додати'))));
@@ -598,11 +629,22 @@ async function drawCfg(s, body) {
   function applyFilter() {
     const q = filter.value.trim().toLowerCase();
     let any = false;
-    for (const section of content.querySelectorAll('section')) {
+    for (const section of content.querySelectorAll('section:not(#cfg-all)')) {
       let hit = false;
       for (const p of section.querySelectorAll('.param')) { p.hidden = !p.dataset.find.includes(q); hit ||= !p.hidden; }
       section.hidden = q !== '' && !hit;
       any ||= !section.hidden;
+    }
+    const all = content.querySelector('#cfg-all');
+    if (all) {
+      const known = new Set(groups().flatMap(g => g.items.map(i => i.key)));
+      const hits = q ? game.filter(i => !known.has(i.key) && `${i.key} ${i.hint}`.toLowerCase().includes(q)) : [];
+      all.querySelector('.by-name').hidden = q !== '';
+      // Знайдене можна змінити, тому згорнуті групи потім будуються заново.
+      if (q) for (const el of all.querySelectorAll('details')) { el.open = false; el.lastChild.replaceChildren(); }
+      all.querySelector('.found').replaceChildren(...hits.slice(0, 100).map(row), hits.length > 100 ? h('p', { class: 'dim' }, tr`Показано ${100} з ${hits.length}. Уточніть пошук.`) : '');
+      all.hidden = q !== '' && !hits.length;
+      any ||= !all.hidden;
     }
     const none = content.querySelector('.none');
     if (none) none.hidden = any;
@@ -610,19 +652,24 @@ async function drawCfg(s, body) {
 
   function render() {
     mode.textContent = raw ? tr('Показати поля') : tr('Показати текст');
-    filter.hidden = raw;
+    filter.hidden = levels.hidden = about.hidden = raw;
+    for (const b of levels.children) b.setAttribute('aria-pressed', String(b.dataset.level === level));
+    about.textContent = LEVELS_CFG.find(([k]) => k === level)[2];
+    if (level === 'pro' && !game && !raw) {
+      fetch('cvars.json').then(r => r.json()).then(list => { game = list.map(cfg.fromGame); if (level === 'pro' && !raw) render(); }).catch(() => toast(tr('Не вдалося завантажити перелік параметрів.'), true));
+    }
     if (raw) {
       const area = h('textarea', { rows: 22, spellcheck: false, 'aria-label': 'server.cfg', value: text, oninput: () => { text = area.value; changed(); } });
       content.replaceChildren(h('section', { class: 'card stack' }, area, h('p', { class: 'small dim' }, tr('По одному параметру на рядок, наприклад '), h('code', {}, 'decay.scale 0.5'), tr('. Коментар починається з //.'))));
     } else {
-      content.replaceChildren(h('div', { class: 'cfg-groups' }, cfg.GROUPS.map(g => h('section', { class: 'card' }, h('h3', {}, g.title), g.note && h('p', { class: 'small dim' }, g.note), g.items.map(row)))),
-        others(), h('p', { class: 'dim none', hidden: true }, tr('Нічого не знайдено. Додайте параметр вручну в «Інших параметрах».')));
+      content.replaceChildren(h('div', { class: 'cfg-groups' }, groups().map(g => h('section', { class: 'card' }, h('h3', {}, g.title), g.note && h('p', { class: 'small dim' }, g.note), g.items.map(row)))),
+        level === 'pro' && game ? allRows() : '', others(), h('p', { class: 'dim none', hidden: true }, level === 'pro' ? tr('Нічого не знайдено. Додайте параметр вручну в «Інших параметрах».') : tr('Нічого не знайдено. Пошукайте на рівні «Профі»: там є всі параметри гри.')));
       applyFilter();
     }
   }
 
   async function submit(live) {
-    if (!form.checkValidity()) { filter.value = ''; applyFilter(); form.reportValidity(); return; }
+    if (!form.checkValidity()) { filter.value = ''; applyFilter(); isValid(form); return; }
     const sent = text;
     await run(live ? apply : save, async () => {
       await api('PUT', url, { text: sent });
@@ -632,7 +679,7 @@ async function drawCfg(s, body) {
     changed();
   }
 
-  const form = h('form', { class: 'stack', noValidate: true, onsubmit: e => { e.preventDefault(); submit(false); } }, h('div', { class: 'cfg-top' }, filter, mode),
+  const form = h('form', { class: 'stack', noValidate: true, onsubmit: e => { e.preventDefault(); submit(false); } }, h('div', { class: 'cfg-levels' }, levels, about), h('div', { class: 'cfg-top' }, filter, mode),
   h('p', { class: 'small dim' }, tr('Зміни діють після перезапуску. «Зберегти й застосувати» на працюючому сервері вмикає їх одразу, але деякі параметри все одно потребують перезапуску.')), content,
   h('div', { class: 'save-bar' }, status, h('div', { class: 'row' }, undo, apply, save)));
   body.append(form);
@@ -666,6 +713,76 @@ async function drawMods(s, body) {
 
 // ---- Плагіни ----
 
+/** Перевіряє поля. Поле з помилкою може бути у згорнутому розділі, тож спершу розгортає його. */
+function isValid(form) {
+  if (form.checkValidity()) return true;
+  for (let el = form.querySelector('input:invalid, textarea:invalid'); el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
+  form.reportValidity();
+  return false;
+}
+
+/** Кнопка «Редагувати» відкриває конфігуратор файлу налаштувань. */
+const editButton = (name, url, enabled) => h('button', { type: 'button', class: 'link', 'aria-label': tr`Редагувати ${name}`, onclick: e => run(e.currentTarget, () => editConfig(name, url, enabled)) }, tr('Редагувати'));
+
+async function editConfig(name, url, enabled) {
+  let file = await api('GET', url);
+  let text, root, fields;
+  let dirty = false;
+  const content = h('div', { class: 'config-body' });
+  const search = h('div', { class: 'grow' });
+  const live = enabled && current()?.state === 'running';
+  const leave = () => !dirty || confirm(tr('Закрити без збереження змін?'));
+  const mode = h('button', { type: 'button', onclick: () => {
+    if (root) { if (!isValid(form)) return; if (dirty) text = config.stringify(root); return showText(); }
+    showFields(true);
+  } });
+  const save = h('button', { type: 'submit', class: 'primary' }, tr('Зберегти'));
+  const changed = () => { dirty = true; save.disabled = false; };
+  const pick = file.files?.length > 1 && h('select', { 'aria-label': tr('Файл'), onchange: async () => {
+    if (!leave()) { pick.value = file.file; return; }
+    const next = await run(pick, () => api('GET', `${url}?file=${encodeURIComponent(pick.value)}`));
+    if (next) { file = next; open(); } else pick.value = file.file;
+  } }, file.files.map(f => h('option', { value: f }, f)));
+
+  function showText(why) {
+    root = null;
+    mode.textContent = tr('Показати поля');
+    const area = h('textarea', { rows: 20, spellcheck: false, value: text, 'aria-label': tr`Налаштування ${name}`, oninput: () => { text = area.value; changed(); } });
+    search.replaceChildren();
+    content.replaceChildren(area, why ?? '');
+  }
+  function showFields(asked) {
+    try { root = config.parse(text); if (!root.items) throw new SyntaxError('1'); }
+    catch (e) {
+      if (asked) toast(tr`Не вдалося показати поля: перевірте рядок ${e.message}.`, true);
+      return showText(h('p', { class: 'small dim' }, tr`Поля недоступні, бо рядок ${e.message} містить коментар або помилку. Виправте його й натисніть «Показати поля».`));
+    }
+    mode.textContent = tr('Показати текст');
+    fields = config.form(h, root, changed);
+    search.replaceChildren(fields.filter);
+    content.replaceChildren(fields.body);
+  }
+  function open() { text = file.text; dirty = false; save.disabled = true; showFields(false); }
+
+  const form = h('form', { class: 'stack', noValidate: true, onsubmit: async e => {
+    e.preventDefault();
+    if (!isValid(form)) return;
+    const r = await run(save, () => api('PUT', url, { file: file.file, text: root ? config.stringify(root) : text }));
+    if (!r) return;
+    dirty = false;
+    d.close();
+    toast(live ? tr`${name}: збережено й перезавантажено` : tr`${name}: збережено`);
+  } }, h('h3', {}, tr`Налаштування ${name}`),
+  h('div', { class: 'row config-top' }, pick, search, mode),
+  content,
+  h('div', { class: 'row spread' }, h('span', { class: 'small dim' }, live ? tr('Після збереження плагін перезавантажиться з новими налаштуваннями.') : tr('Зміни почнуть діяти, коли плагін запуститься.')),
+    h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => { if (leave()) d.close(); } }, tr('Скасувати')), save)));
+  const d = openDialog(form);
+  d.classList.add('wide');
+  d.addEventListener('cancel', e => { if (!leave()) e.preventDefault(); });
+  open();
+}
+
 // Поки моди обробляються по черзі, іншу дію з ними почати не можна.
 let modsBusy = false;
 let modsRuns = 0;
@@ -694,8 +811,8 @@ function drawPlugins(s, body) {
     mine.replaceChildren(...(installed.length ? installed.map(p => h('div', { class: p.enabled ? 'item' : 'item off' },
       h('div', {}, h('b', {}, p.title), h('div', { class: 'small dim' }, [p.version && tr`Версія ${p.version}`, p.author, !p.enabled && tr('вимкнено')].filter(Boolean).join(', '))),
       h('div', { class: 'row' },
+        editButton(p.title, `${url}/${p.name}/config`, p.enabled),
         h('button', { class: 'switch', role: 'switch', 'aria-checked': String(p.enabled), 'aria-label': tr`${p.title}: увімкнено`, title: p.enabled ? tr('Вимкнути') : tr('Увімкнути'), onclick: e => run(e.currentTarget, async () => { await api('POST', `${url}/${p.name}/${p.enabled ? 'disable' : 'enable'}`); await load(); }) }),
-        p.hasConfig && h('button', { class: 'link', onclick: () => editConfig(p) }, tr('Конфіг')),
         h('button', { class: 'link danger', onclick: () => confirmRemove(p) }, tr('Видалити'))))) : [h('p', { class: 'dim' }, tr('Плагінів ще немає. Знайдіть потрібний на uMod або завантажте свій файл .cs.'))]));
   }
 
@@ -703,15 +820,6 @@ function drawPlugins(s, body) {
     const ok = act(tr('Видалити'), 'danger', async () => { await api('DELETE', `${url}/${p.name}`); d.close(); await load(); }, tr('Плагін видалено'));
     const d = openDialog(h('div', { class: 'stack' }, h('h3', {}, tr`Видалити плагін «${p.title}»?`), h('p', {}, tr('Його конфіг і дані залишаться на диску.')),
       h('div', { class: 'row' }, ok, h('button', { onclick: () => d.close() }, tr('Скасувати')))));
-  }
-
-  async function editConfig(p) {
-    let config;
-    try { config = await api('GET', `${url}/${p.name}/config`); } catch (e) { return toast(e.message, true); }
-    const text = h('textarea', { rows: 20, spellcheck: false, value: config.text, 'aria-label': tr`Конфіг ${p.title}` });
-    const d = openDialog(h('div', { class: 'stack' }, h('h3', {}, tr`Конфіг «${p.title}»`), text, h('div', { class: 'row' },
-      act(tr('Зберегти конфіг'), 'primary', async () => { await api('PUT', `${url}/${p.name}/config`, { text: text.value }); d.close(); }, tr('Конфіг збережено')),
-      h('button', { onclick: () => d.close() }, tr('Скасувати')))));
   }
 
   const query = h('input', { type: 'search', placeholder: tr('Наприклад, kits'), 'aria-label': tr('Пошук на uMod') });
@@ -884,6 +992,7 @@ function drawHarmony(s, body) {
       h('input', { type: 'checkbox', disabled: blocked, checked: picked.has(m.name), 'data-pick': m.name, 'aria-label': m.name, onchange: e => { if (e.currentTarget.checked) picked.add(m.name); else picked.delete(m.name); drawBar(); } }),
       h('div', {}, h('b', {}, m.name), h('div', { class: 'small dim' }, [m.version && tr`Версія ${m.version}`, !m.isMod && tr('допоміжна бібліотека'), !m.enabled && tr('вимкнено')].filter(Boolean).join(', ')), h('div', { class: 'row', 'data-mod': m.name })),
       h('div', { class: 'row' },
+        m.isMod && editButton(m.name, `${url}/${m.name}/config`, m.enabled),
         h('button', { class: 'link', onclick: () => editSource(m) }, 'GitHub'),
         h('button', { class: 'switch', role: 'switch', disabled: blocked, 'aria-checked': String(m.enabled), 'aria-label': tr`${m.name}: увімкнено`, title: m.enabled ? tr('Вимкнути') : tr('Увімкнути'), onclick: e => run(e.currentTarget, async () => { try { await api('POST', `${url}/${m.name}/${m.enabled ? 'disable' : 'enable'}`); } finally { await load(); } }) }),
         h('button', { class: 'link danger', onclick: () => confirmRemove(m) }, tr('Видалити'))))) : [h('p', { class: 'dim' }, tr('Harmony-модів ще немає. Завантажте файл .dll або встановіть мод з GitHub.'))]));

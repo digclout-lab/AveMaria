@@ -18,7 +18,7 @@ public static partial class HarmonyMods
     static string Enabled(string dir) => Path.Combine(dir, "HarmonyMods");
     static string Disabled(string dir) => Path.Combine(dir, "HarmonyMods-disabled");
 
-    static string Check(string name) => NamePattern().IsMatch(name)
+    internal static string Check(string name) => NamePattern().IsMatch(name)
         ? name : throw new PanelException("Імʼя мода може містити лише латинські літери, цифри, крапку, дефіс та _.");
 
     public static List<HarmonyMod> List(string dir) =>
@@ -75,10 +75,16 @@ public static partial class HarmonyMods
     /// <summary>Гра сама вивантажує стару копію мода перед завантаженням.</summary>
     public static async Task ReloadAsync(ServerInstance server, string name)
     {
-        var path = Path.Combine(Enabled(server.Dir), Check(name) + ".dll");
-        if (server.State != ServerState.Running || !File.Exists(path) || Inspect(File.ReadAllBytes(path)) is not { IsMod: true })
+        if (!IsLive(server, name))
             throw new PanelException("Перезавантажити можна лише ввімкнений мод, коли сервер працює.");
         await LoadAsync(server, name);
+    }
+
+    /// <summary>Мод увімкнено, і сервер працює.</summary>
+    internal static bool IsLive(ServerInstance server, string name)
+    {
+        var path = Path.Combine(Enabled(server.Dir), Check(name) + ".dll");
+        return server.State == ServerState.Running && File.Exists(path) && Inspect(File.ReadAllBytes(path)) is { IsMod: true };
     }
 
     public static async Task DeleteAsync(ServerInstance server, string name)
@@ -95,7 +101,7 @@ public static partial class HarmonyMods
     }
 
     /// <summary>Підключає мод (стару версію гра вивантажує сама) і чекає на підтвердження в журналі.</summary>
-    static async Task LoadAsync(ServerInstance server, string name)
+    internal static async Task LoadAsync(ServerInstance server, string name, string? failure = null)
     {
         var before = server.Log.Snapshot().LastOrDefault()?.Seq ?? 0;
         await server.CommandAsync($"harmony.load {name}");
@@ -106,7 +112,7 @@ public static partial class HarmonyMods
             if (lines.Any(l => l.Text.Contains("Loaded harmony mod") && l.Text.Contains(name))) return;
             await Task.Delay(100);
         }
-        throw new PanelException($"Файл {name}.dll збережено, але Rust не підключив мод. Причина в консолі.");
+        throw new PanelException(failure ?? $"Файл {name}.dll збережено, але Rust не підключив мод. Причина в консолі.");
     }
 
     static void RequireInstalled(ServerInstance server)

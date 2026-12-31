@@ -221,3 +221,42 @@ p + .param { margin-top: 8px; }
 .langs button { display: flex; align-items: center; gap: 11px; justify-content: flex-start; }
 .langs button[aria-pressed=true] { border-color: var(--mint); background: #0b2a1f; }
 .notes { max-height: 240px; overflow: auto; white-space: pre-wrap; font: inherit; color: var(--dim); }
+
+/* Рівні server.cfg */
+.cfg-levels { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.cfg-levels[hidden], .cfg-levels [hidden] { display: none; }
+.cfg-levels .tabs { margin: 0; }
+.levels button { min-height: 34px; padding: 6px 16px; border-radius: 9px; border: 1px solid transparent; background: none; color: var(--dim); font-weight: 600; }
+.levels button:hover { color: var(--ink); }
+.levels button[aria-pressed=true] { color: var(--ink); background: linear-gradient(#1a332f, #11211f); border-color: #2a4f46; }
+
+/* Конфігуратор плагінів */
+dialog.wide { width: min(980px, 96vw); max-height: 92vh; padding: 0; overflow: hidden; }
+dialog.wide > form { display: flex; flex-direction: column; max-height: calc(92vh - 2px); padding: 20px 22px; }
+dialog.wide h3 { margin: 0; overflow-wrap: anywhere; }
+.config-top { flex-wrap: wrap; }
+.config-top .grow { flex: 1 1 200px; min-width: 0; }
+.config-top .grow:empty { display: block; }
+.config-top input { width: 100%; }
+.config-top select { max-width: 100%; width: auto; }
+.config-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding-right: 6px; scrollbar-gutter: stable; }
+.config-body textarea { width: 100%; }
+.config > .param:first-child, .config .inside > .param:first-child { border-top: 0; }
+.config b { overflow-wrap: anywhere; }
+.config .param > div:first-child { min-width: 0; }
+.config .param.wide { grid-template-columns: minmax(0, 1fr); }
+.config .param.wide .row textarea { flex: 1; min-width: 0; }
+.config .param input[type=text] { width: min(320px, 42vw); }
+.config details { border-top: 1px solid var(--line); }
+.config details:first-child { border-top: 0; }
+.config summary { padding: 10px 0; cursor: pointer; }
+.config summary:hover b { color: var(--mint); }
+.config summary .link { margin-left: 8px; }
+.config .inside { margin: 0 0 10px 5px; padding-left: 16px; border-left: 2px solid var(--line-hi); }
+.add-item { padding: 10px 0; border-top: 1px solid var(--line); }
+.add-item input { width: min(260px, 60vw); }
+.config .param input[type=number] { width: 150px; }
+
+/* Поруч із каталогом uMod список модів вузький: кнопки стають під назвою */
+.card:has(.pickable) { container-type: inline-size; }
+@container (max-width: 560px) { .item.pickable { grid-template-columns: auto minmax(0, 1fr); } .item.pickable > :last-child:not(:nth-child(2)) { grid-column: 2; margin-left: -8px; } }

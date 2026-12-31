@@ -45,7 +45,7 @@ public class OxideService(ConfigStore store, HttpClient http)
     }
 }
 
-public record PluginInfo(string Name, string Title, string Author, string Version, bool Enabled, bool HasConfig);
+public record PluginInfo(string Name, string Title, string Author, string Version, bool Enabled);
 public record UmodPlugin(string Name, string Slug, string Title, string Description, string Author, string Version, string Downloads, string Url);
 
 /// <summary>Плагіни одного сервера та пошук на umod.org.</summary>
@@ -70,10 +70,9 @@ public partial class PluginService(HttpClient http)
     {
         var name = Path.GetFileNameWithoutExtension(file);
         var m = InfoAttribute().Match(File.ReadAllText(file));
-        var hasConfig = NamePattern().IsMatch(name) && File.Exists(ConfigFile(dir, name));
         return m.Success
-            ? new(name, m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value, enabled, hasConfig)
-            : new(name, name, "", "", enabled, hasConfig);
+            ? new(name, m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value, enabled)
+            : new(name, name, "", "", enabled);
     }
 
     public void Save(string dir, string fileName, byte[] content)
@@ -109,11 +108,16 @@ public partial class PluginService(HttpClient http)
 
     public void WriteConfig(string dir, string name, string json)
     {
-        try { using var _ = JsonDocument.Parse(json, new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }); }
-        catch (JsonException e) { throw new PanelException($"Помилка в JSON, рядок {e.LineNumber + 1}. Конфіг не збережено."); }
+        CheckJson(json);
         var path = ConfigFile(dir, name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, json);
+    }
+
+    internal static void CheckJson(string json)
+    {
+        try { using var _ = JsonDocument.Parse(json, new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }); }
+        catch (JsonException e) { throw new PanelException($"Помилка в JSON, рядок {e.LineNumber + 1}. Конфіг не збережено."); }
     }
 
     public async Task<object> SearchAsync(string query, int page, CancellationToken ct)

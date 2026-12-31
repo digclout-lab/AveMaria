@@ -102,6 +102,109 @@ export const GROUPS = [
     int('server.tickrate', tr('Тактів за секунду'), 10, tr('Більше значення сильніше навантажує процесор'), 1),
   ] },
 ];
+
+const POPULATION = tr('Кількість на квадратний кілометр');
+/** Рівень «Розширений»: додається до груп вище. */
+export const ADVANCED = [
+  { title: tr('Поранення і смерть'), items: [
+    bool('server.crawlingenabled', tr('Поранені можуть повзти'), true),
+    num('server.woundedrecoverchance', tr('Шанс піднятися самому'), 0.2, tr('Для тих, хто повзе. Від 0 до 1'), 0, 1),
+    num('server.incapacitatedrecoverchance', tr('Шанс отямитися непритомним'), 0.1, tr('Від 0 до 1'), 0, 1),
+    bool('server.corpses', tr('Тіла після смерті'), true, tr('Якщо вимкнути, предмети одразу падають на землю')),
+    bool('player.dropbackpackondeath', tr('Рюкзак випадає після смерті'), true),
+    bool('player.keepteaondeath', tr('Дія чаю лишається після смерті'), false),
+    num('server.respawntimeadditionbag', tr('Довша перезарядка спальника, секунд'), 0),
+    num('server.respawntimeadditionbed', tr('Довша перезарядка ліжка, секунд'), 0),
+    num('server.metabolismtick', tr('Швидкість голоду і спраги'), 1, tr('Множник')),
+  ] },
+  { title: tr('База і доступ'), items: [
+    num('decayentity.demolish_seconds', tr('Знесення своїх блоків, секунд'), 600, tr('Скільки часу після будівництва блок можна знести')),
+    int('server.max_tool_cupboards', tr('Шаф на гравця'), 0, tr('0 знімає обмеження')),
+    int('server.max_privilege_auths', tr('Гравців з доступом до однієї шафи'), 200, undefined, 1),
+    int('codelock.maxfailedattempts', tr('Спроб вгадати код замка'), 8, undefined, 1),
+    num('codelock.lockoutcooldown', tr('Блокування після невдалих спроб, секунд'), 900),
+    bool('decay.upkeep_group_scaling', tr('Утримання дорожче для великих груп'), true),
+    num('decay.upkeep_grief_protection', tr('Захист без шафи, хвилин'), 1440, tr('Скільки діє утримання після знищення шафи')),
+  ] },
+  { title: tr('Руйнування без утримання, годин'), items: [
+    num('decay.duration_twig', tr('Гілки'), 1), num('decay.duration_wood', tr('Дерево'), 3),
+    num('decay.duration_stone', tr('Камінь'), 5), num('decay.duration_metal', tr('Метал'), 8),
+    num('decay.duration_toptier', tr('Високоякісний метал'), 12),
+    num('decay.duration_override', tr('Для всіх матеріалів'), 0, tr('0: діють значення вище')),
+    num('decay.delay_override', tr('Затримка перед початком'), 0),
+  ] },
+  { title: tr('Дослідження'), items: [
+    num('server.defaultblueprintresearchcost', tr('Ціна простих креслень, металобрухту'), 10),
+    num('server.workbenchtaxrate1', tr('Націнка верстака 1 рівня, %'), 0), num('server.workbenchtaxrate2', tr('Націнка верстака 2 рівня, %'), 0),
+    num('server.workbenchtaxrate3', tr('Націнка верстака 3 рівня, %'), 0),
+  ] },
+  { title: 'NPC', items: [
+    bool('ai.npc_enable', tr('NPC на сервері'), true),
+    num('ai.npchealthmultiplier', tr('Здоровʼя NPC'), 1, tr('Множник')),
+    bool('ai.scientist_spawners_enabled', tr('Науковці на карті'), true),
+    bool('ai.npc_spawn_on_cargo_ship', tr('NPC на вантажному кораблі'), true),
+    bool('ai.npc_spawn_on_junkpile', tr('NPC біля купи сміття'), true),
+    num('ai.npc_junkpilespawn_chance', tr('Імовірність NPC біля купи сміття'), 0.07, tr('Від 0 до 1'), 0, 1),
+    num('server.npcammolootmultiplier', tr('Набої у здобичі NPC'), 1, tr('Множник')),
+  ] },
+  { title: tr('Події докладніше'), items: [
+    num('heli.lifetimeminutes', tr('Гелікоптер літає, хвилин'), 30), int('heli.guns', tr('Гармати гелікоптера'), 1, tr('0 вимикає')),
+    num('cargoship.event_duration_minutes', tr('Корабель на карті, хвилин'), 50), int('cargoship.loot_rounds', tr('Хвиль здобичі на кораблі'), 3),
+    bool('cargoship.should_dock', tr('Корабель заходить у порт'), true),
+    num('hackablelockedcrate.decayseconds', tr('Замкнений ящик зникає, секунд'), 7200, tr('Якщо його ніхто не зламує')),
+    bool('travellingvendor.should_spawn', tr('Мандрівний торговець'), true),
+    num('mlrs.brokendownminutes', tr('Перезарядка MLRS, хвилин'), 20),
+    bool('deepsea.enabled', tr('Глибоке море'), true, tr('Діє після перезапуску')),
+    bool('halloween.enabled', tr('Подія до Гелловіну'), false),
+    bool('xmas.enabled', tr('Різдвяна подія'), false, tr('У свій сезон гра вмикає її сама')),
+  ] },
+  { title: tr('Поява ресурсів і здобичі'), note: tr('Мінімум діє на порожньому сервері, максимум на повному'), items: [
+    num('spawn.min_rate', tr('Мінімальна швидкість появи'), 0.5), num('spawn.max_rate', tr('Максимальна швидкість появи'), 1),
+    num('spawn.min_density', tr('Мінімальна кількість'), 0.5), num('spawn.max_density', tr('Максимальна кількість'), 1),
+    num('spawn.tick_populations', tr('Перевіряти кожні, секунд'), 60, tr('Менше значення сильніше навантажує процесор'), 1),
+  ] },
+  { title: tr('Ферма'), items: [
+    num('server.planttickscale', tr('Швидкість росту рослин'), 1, tr('Множник')),
+    num('server.composterupdateinterval', tr('Компостер працює кожні, секунд'), 300, undefined, 1),
+    bool('server.foodspoiling', tr('Їжа псується'), true),
+    bool('fishing.disableoverfishing', tr('Риба не закінчується'), false),
+  ] },
+  { title: tr('Дикі тварини'), note: POPULATION, items: [
+    num('wolf2.population', tr('Вовки'), 2), num('crocodile.population', tr('Крокодили'), 1), num('tiger.population', tr('Тигри'), 0.5),
+    num('panther.population', tr('Пантери'), 0.5), num('snakehazard.population', tr('Змії'), 5),
+    num('zombie.population', tr('Зомбі'), 0), num('halloween.scarecrowpopulation', tr('Опудала'), 0),
+  ] },
+  { title: tr('Транспорт докладніше'), items: [
+    num('scraptransporthelicopter.population', tr('Транспортні гелікоптери'), 0, tr('Щільність появи на карті')),
+    num('rhib.rhibpopulation', 'RHIB', 0, tr('Щільність появи на карті')),
+    num('traincar.population', tr('Вагони'), 2.3, tr('Щільність появи на карті')),
+    num('playerhelicopter.outsidedecayminutes', tr('Гелікоптер руйнується просто неба, хвилин'), 480, undefined, 1),
+    num('modularcar.outsidedecayminutes', tr('Автомобіль руйнується просто неба, хвилин'), 864, undefined, 1),
+    bool('vehicle.vehiclesdroploot', tr('Зі знищеного транспорту випадають речі'), true),
+  ] },
+  { title: tr('Карта гравця'), items: [
+    bool('server.mapenabled', tr('Карта в грі'), true), bool('server.compassenabled', tr('Компас'), true),
+    bool('server.hideplayeronmap', tr('Не показувати гравцеві, де він'), false),
+    bool('server.fogofwar', tr('Туман на невідомій місцевості'), false),
+    int('server.maximummapmarkers', tr('Позначок на гравця'), 5),
+  ] },
+  { title: tr('Турелі та промисловість'), items: [
+    num('sentry.interferenceradius', tr('Радіус перешкод турелей, метрів'), 40), int('sentry.maxinterference', tr('Турелей у цьому радіусі'), 12),
+    num('server.conveyormovefrequency', tr('Конвеєр працює кожні, секунд'), 5, tr('0 вимикає')),
+    num('server.industrialcrafterfrequency', tr('Автокрафтер працює кожні, секунд'), 5, tr('0 вимикає')),
+  ] },
+  { title: tr('Підключення і журнал'), items: [
+    num('server.rejoin_delay', tr('Повторний вхід через, секунд'), 300), int('server.maxconnectionsperip', tr('Підключень з однієї IP-адреси'), 5, undefined, 1),
+    int('server.savebackupcount', tr('Резервних копій світу'), 2),
+    bool('server.censorplayerlist', tr('Приховувати імена гравців у Steam'), true),
+    bool('server.printreportstoconsole', tr('Скарги гравців (F7) у консолі'), false),
+    bool('chat.serverlog', tr('Чат у журналі сервера'), true),
+  ] },
+];
+
+/** Рівень «Профі»: параметр гри з cvars.json, тип визначає типове значення. */
+export const fromGame = ([key, def, hint]) => ({ key, label: key, def, hint, type: def === 'true' || def === 'false' ? 'bool' : /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(def) ? 'num' : 'text' });
+
 export const KNOWN = new Set(GROUPS.flatMap(g => g.items.map(i => i.key)));
 
 /** Панель передає ці параметри під час запуску, їхнє місце у «Налаштуваннях». */
