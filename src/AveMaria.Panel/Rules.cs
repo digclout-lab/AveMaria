@@ -16,6 +16,7 @@ public static class Rules
         Range(s.MaxPlayers, 1, 500, "Кількість гравців");
         Range(s.SaveInterval, 60, 3600, "Інтервал збереження");
         if (!Levels.Contains(s.Level)) throw new PanelException("Невідомий тип карти.");
+        CustomMaps.Validate(s);
 
         var ports = Ports(s);
         foreach (var (label, port) in ports) Range(port, 1024, 65535, label);
