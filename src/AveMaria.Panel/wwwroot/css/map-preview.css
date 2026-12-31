@@ -1,1 +1,25 @@
 /* map-preview */
+.map-view, .map-thumb { position: relative; overflow: hidden; aspect-ratio: 1; width: 100%; border-radius: 10px; background: var(--well); }
+.map-view { max-width: 860px; container-type: inline-size; }
+.map-view img, .map-thumb img { position: absolute; max-width: none; user-select: none; }
+.map-mark { position: absolute; width: 0; height: 0; cursor: default; }
+.map-mark:hover, .map-mark.open { z-index: 1; }
+.map-mark i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; }
+.map-mark i, .map-dot { --dot: var(--dim); border-radius: 50%; background: var(--dot); border: 2px solid var(--bg); flex: none; }
+.map-dot { width: 13px; height: 13px; }
+.map-mark b { position: absolute; left: 9px; top: -10px; white-space: nowrap; font-size: 12px; line-height: 20px; padding: 0 6px; border-radius: 6px; color: var(--ink); background: rgb(2 6 8 / .72); display: none; pointer-events: none; }
+.map-mark.flip b { left: auto; right: 9px; }
+.map-mark.main b, .map-mark:hover b, .map-mark.open b { display: block; }
+.map-mark.main i, .map-dot.main { --dot: var(--mint); }
+.map-mark.small i, .map-dot.small { --dot: var(--warn); }
+.map-mark.tunnel i, .map-dot.tunnel { --dot: var(--c3); }
+.map-mark.cave i, .map-dot.cave { --dot: var(--c4); }
+.map-mark.nature i, .map-dot.nature { --dot: var(--c5); }
+.map-mark.power i, .map-dot.power { --dot: var(--c1); }
+/* На вузькому екрані підписи закрили б карту: назва зʼявляється після дотику. */
+@container (max-width: 560px) { .map-mark.main:not(.open, :hover) b { display: none; } }
+.map-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.map-tile { display: grid; gap: 8px; align-content: start; }
+.map-tile .row { flex-wrap: nowrap; align-items: start; }
+.map-thumb { padding: 0; display: block; }
+.map-thumb[aria-pressed=true] { border-color: var(--mint); }
