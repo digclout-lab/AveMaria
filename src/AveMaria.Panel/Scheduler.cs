@@ -40,6 +40,7 @@ public sealed class Scheduler : BackgroundService
     readonly string _path;
     readonly Lock _lock = new();
     readonly Dictionary<string, ScheduledAction> _actions = [];
+    readonly Dictionary<string, Func<ServerInstance, JsonObject?, DateTime, bool>> _runs = [];
     readonly Dictionary<string, (DateTime Next, HashSet<int> Warned)> _plan = [];
     List<ScheduleItem> _items;
 
@@ -50,7 +51,15 @@ public sealed class Scheduler : BackgroundService
         Handle("restart", async (server, _, _) => { if (server.State == ServerState.Running) await server.RestartAsync(); });
     }
 
-    public void Handle(string kind, ScheduledAction action) { lock (_lock) _actions[kind] = action; }
+    /// <param name="runs">Чи виконується дія цього дня за своїми налаштуваннями. Кидає PanelException, якщо налаштування неправильні.</param>
+    public void Handle(string kind, ScheduledAction action, Func<ServerInstance, JsonObject?, DateTime, bool>? runs = null)
+    {
+        lock (_lock)
+        {
+            _actions[kind] = action;
+            if (runs is not null) _runs[kind] = runs;
+        }
+    }
 
     /// <summary>Найближчий запуск після вказаного часу.</summary>
     public static DateTime Next(ScheduleItem item, DateTime after)
@@ -58,6 +67,17 @@ public sealed class Scheduler : BackgroundService
         var at = after.Date + TimeOnly.ParseExact(item.Time, "HH:mm", CultureInfo.InvariantCulture).ToTimeSpan();
         while (at <= after || (item.Days.Length > 0 && !item.Days.Contains((int)at.DayOfWeek))) at = at.AddDays(1);
         return at;
+    }
+
+    /// <summary>Те саме з урахуванням налаштувань дії. MaxValue: протягом року такого дня немає.</summary>
+    DateTime NextRun(ScheduleItem item, DateTime after)
+    {
+        var at = Next(item, after);
+        if (!_runs.TryGetValue(item.Kind, out var runs)) return at;
+        var server = _servers.Get(item.ServerId);
+        for (var end = after.AddYears(1); at < end; at = Next(item, at))
+            if (runs(server, item.Options, at)) return at;
+        return DateTime.MaxValue;
     }
 
     public object List(string serverId)
@@ -82,6 +102,7 @@ public sealed class Scheduler : BackgroundService
                 Id = old?.Id ?? Guid.NewGuid().ToString("n")[..8], ServerId = serverId, Days = [.. item.Days.Distinct().Order()],
                 LastRun = old?.LastRun, Skip = null
             };
+            if (NextRun(next, DateTime.Now) == DateTime.MaxValue) throw new PanelException("За таким розкладом дія ніколи не виконається. Перевірте дні тижня.");
             Store([.. _items.Where(i => i.Id != next.Id), next]);
             _plan.Remove(next.Id);
             return next;
@@ -120,7 +141,7 @@ public sealed class Scheduler : BackgroundService
     (DateTime Next, HashSet<int> Warned) Plan(ScheduleItem item, DateTime now)
     {
         if (_plan.TryGetValue(item.Id, out var plan)) return plan;
-        var next = Next(item, now);
+        var next = NextRun(item, now);
         // Розклад могли створити за три хвилини до запуску: про 15 і 5 хвилин уже не пишемо.
         return _plan[item.Id] = (next, [.. WarnMinutes.Where(m => next.AddMinutes(-m) < now)]);
     }
