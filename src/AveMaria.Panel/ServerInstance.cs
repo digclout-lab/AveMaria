@@ -402,9 +402,9 @@ public sealed class ServerInstance : IDisposable
     /// <summary>Пише повідомлення всім гравцям у чат.</summary>
     public async Task SayAsync(string text)
     {
-        text = string.Concat(text.Where(c => !char.IsControl(c) && c != '"')).Trim();
+        text = string.Concat(text.Where(c => !char.IsControl(c))).Trim();
         if (text == "") return;
-        await QueryAsync($"say \"{text}\"");
+        await QueryAsync($"say {text}"); // гра показує в чаті все після say дослівно, і лапки теж
         Log.Add("panel", $"Повідомлення гравцям: {text}");
     }
 

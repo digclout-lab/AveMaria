@@ -1,1 +1,4 @@
-/* players */
+.chat { max-height: 220px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--well); font-size: 14px; }
+.chat div { overflow-wrap: anywhere; }
+.item bdi { overflow-wrap: anywhere; }
+.item .address:not(:empty) { margin-left: 8px; color: var(--ink); }
