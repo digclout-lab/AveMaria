@@ -52,7 +52,7 @@ export const groups = () => [
     item('monument/small/mining_quarry_c', tr('Карʼєр якісного металу')),
   ]],
   [tr('Прибережні та морські'), [
-    item('monument/harbor/harbor_', tr('Порт'), 2),
+    item('monument/harbor/harbor_', tr('Гавань'), 2),
     item('monument/harbor/ferry_terminal_1', tr('Поромний термінал')),
     item('monument/fishing_village/', tr('Рибальське селище'), 3, { safe: true }),
     item('monument/lighthouse/', tr('Маяк'), 2),

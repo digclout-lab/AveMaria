@@ -123,7 +123,7 @@ public sealed partial class RemoteAccess
             if (next.Port is < 1024 or > 65535) throw new PanelException("Порт має бути від 1024 до 65535.");
             if (next.Port == _localPort) throw new PanelException("Цей порт уже використовує сама панель.");
             if (_servers.All.FirstOrDefault(s => Rules.Ports(s.Config.Settings).Any(p => p.Port == next.Port)) is { } server)
-                throw new PanelException($"Порт {next.Port} уже зайнятий сервером «{server.Config.Settings.Name}».");
+                throw new PanelException($"Цей порт уже зайнятий сервером «{server.Config.Settings.Name}».");
             var old = Settings;
             var renamed = !next.Names.SequenceEqual(old.Names);
             Settings = next;

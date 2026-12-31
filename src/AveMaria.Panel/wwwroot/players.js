@@ -111,7 +111,7 @@ export function drawPlayers(s, body) {
     const address = h('span', { class: 'address' });
     const ip = h('button', { class: 'link', onclick: e => address.textContent ? address.textContent = ''
       : run(e.currentTarget, async () => { address.textContent = `IP ${(await api('GET', `${url}/${id}/address`)).address}`; }) }, 'IP');
-    const r = row(bot ? [] : [admin && ip, admin && h('button', { class: 'link', onclick: () => rights(p) }, tr('Права')),
+    const r = row(bot ? [] : [admin && ip, admin && h('button', { class: 'link', onclick: () => rights(p) }, tr('Права гравця')),
       h('button', { class: 'link', onclick: () => kick(p) }, tr('Вигнати')), h('button', { class: 'link danger', onclick: () => ban(p) }, tr('Заблокувати'))]);
     const facts = h('span'), owner = h('div');
     r.info.append(bot ? id : profile(id), ' ', facts, address, owner);

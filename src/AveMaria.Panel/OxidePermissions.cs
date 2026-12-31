@@ -86,7 +86,7 @@ public partial class OxidePermissions(PluginService plugins)
         var group = Find(groups, name) ?? throw new PanelException("Такої групи вже немає. Оновіть сторінку.");
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { group.Name };
         for (var next = parent; next != ""; next = Find(groups, next)?.Parent ?? "")
-            if (!seen.Add(next)) throw new PanelException("Ця група вже успадковує дозволи від вибраної. Виберіть іншу батьківську групу.");
+            if (!seen.Add(next)) throw new PanelException("Вибрана група сама успадковує дозволи від цієї. Виберіть іншу батьківську групу.");
 
         // Команда set завжди перезаписує і назву, і ранг.
         if (group.Title != title)
