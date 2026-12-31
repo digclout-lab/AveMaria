@@ -220,7 +220,7 @@ public sealed partial class AutoUpdateService(SteamCmd steam, OxideService oxide
         try
         {
             if (options.Backup)
-                try { await server.WhileStoppedAsync("Копія перед оновленням", ct => backups.CreateAsync(server, "перед оновленням", ct)); }
+                try { await server.WhileStoppedAsync("Копія перед оновленням", ct => backups.CreateAsync(server, "update", ct)); }
                 catch (Exception e) when (e is not OperationCanceledException) { throw new PanelException($"Сервер не оновлено, бо не вдалося зробити копію. Причина: {e.Message}"); }
             changing = true;
             await (plan.Rust ? server.InstallAsync() : server.InstallOxideAsync());

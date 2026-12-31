@@ -258,7 +258,7 @@ public sealed class AccessTests(PanelFixture panel) : IClassFixture<PanelFixture
     {
         using var moderator = await panel.SignedIn("mod", PanelFixture.ModeratorPassword);
         var server = panel.Host.Services.GetRequiredService<ServerManager>().Create(
-            new() { Name = "Тест", GamePort = 41000, QueryPort = 41001, RconPort = 41002, AppPort = 41003, Cores = [0], MemoryMb = 2048, LevelUrl = "https://example.com/map?token=secret" });
+            new() { Name = "Тест", GamePort = 41000, QueryPort = 41001, RconPort = 41002, AppPort = 41003, Cores = [0], MemoryMb = 2048, LevelUrl = "https://example.com/island.map?token=secret" });
         var shown = (await Json(moderator, "/api/overview")).GetProperty("servers").EnumerateArray().Single();
         Assert.Equal(["cores", "gamePort", "maxPlayers", "memoryMb", "name"], shown.GetProperty("settings").EnumerateObject().Select(p => p.Name).Order());
         Assert.False(shown.TryGetProperty("dir", out _));

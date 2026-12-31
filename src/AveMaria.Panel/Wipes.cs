@@ -338,7 +338,7 @@ public sealed class WipeService(ConfigStore store, ServerManager servers, Backup
         if (o.Backup)
         {
             Stage("Копія перед вайпом");
-            try { await backups.CreateAsync(server, "перед вайпом", ct); }
+            try { await backups.CreateAsync(server, "wipe", ct); }
             catch (Exception e) when (e is not OperationCanceledException) { throw new PanelException($"Копія не вдалася, тому нічого не стерто. {e.Message}"); }
         }
         ct.ThrowIfCancellationRequested();

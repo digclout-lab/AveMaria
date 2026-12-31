@@ -164,7 +164,7 @@ public sealed class AutoUpdateTests : IDisposable
         Assert.Equal(ServerState.Running, _server.State);
         Assert.NotEqual(pid, _server.Config.Pid);
         Assert.True(Logged("ще 15 хв") && Logged("ще 5 хв") && Logged("ще 1 хв"));
-        Assert.Equal([("перед оновленням", ServerState.Installing)], _backups.Made);
+        Assert.Equal([("update", ServerState.Installing)], _backups.Made);
         Assert.Equal(2, SteamCmd.InstalledBuild(_server.Dir));
         Assert.Equal(["stopped: Сервер зупинено.", "updated: Rust оновлено до збірки 2, а uMod до версії 2.0.", "started: Сервер готовий."], _events);
     }

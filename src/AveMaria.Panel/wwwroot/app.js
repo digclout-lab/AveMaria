@@ -453,7 +453,7 @@ function confirmDelete(s) {
       if (await run(ok, () => api('POST', `/servers/${s.id}/delete`, { name: name.value }), tr('Сервер видалено'))) d.close();
     },
   }, h('h3', {}, tr`Видалити «${s.settings.name}»?`),
-  h('p', {}, tr('Буде видалено файли сервера, світ, плагіни та їхні дані. Скасувати це неможливо.')),
+  h('p', {}, tr('Буде видалено файли сервера, світ, плагіни та їхні дані. Скасувати це неможливо. Резервні копії лишаться на диску в теці backups.')),
   h('label', { class: 'field' }, h('span', {}, tr('Введіть назву сервера')), name),
   h('div', { class: 'row' }, ok, h('button', { type: 'button', onclick: () => d.close() }, tr('Скасувати')))));
 }
