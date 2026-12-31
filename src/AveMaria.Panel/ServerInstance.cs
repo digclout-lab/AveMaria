@@ -62,9 +62,11 @@ public sealed class ServerInstance : IDisposable
     public ServerInstance(ServerConfig config, ConfigStore store, SteamCmd steam, OxideService oxide)
     {
         (Config, _store, _steam, _oxide) = (config, store, steam, oxide);
-        State = config.Installed && File.Exists(ExePath) ? ServerState.Stopped : ServerState.NotInstalled;
+        State = IdleState();
         Reattach();
     }
+
+    ServerState IdleState() => Config.Installed && File.Exists(ExePath) && !SteamCmd.IsPartial(Dir) ? ServerState.Stopped : ServerState.NotInstalled;
 
     public void Update(Func<ServerConfig, ServerConfig> change)
     {
@@ -415,7 +417,11 @@ public sealed class ServerInstance : IDisposable
     /// <summary>Встановлює або оновлює Rust, а з ним і uMod. Завершується разом із роботою, помилку кидає далі.</summary>
     public Task InstallAsync() => Background("Встановлення Rust", async ct =>
     {
-        await _steam.InstallAsync(Dir, Log, t => Activity = t, ct);
+        try { await _steam.InstallAsync(Dir, Log, t => Activity = t, ct); }
+        catch (Exception e) when (e is not OperationCanceledException && Config.Installed && SteamCmd.IsPartial(Dir))
+        {
+            throw new BrokenInstallException($"Rust оновлено не до кінця, запускати сервер не можна. Натисніть «Встановити», щоб довантажити решту. Причина: {e.Message}");
+        }
         if (!File.Exists(ExePath)) throw new PanelException("SteamCMD завершився, але RustDedicated.exe не знайдено.");
         Update(c => c with { Installed = true });
         Log.Add("panel", "Rust встановлено.");
@@ -424,11 +430,12 @@ public sealed class ServerInstance : IDisposable
         try { await InstallOxide(ct); }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            throw new PanelException($"Rust оновлено, але uMod не встановлено ({e.Message}). Встановіть uMod ще раз перед запуском, інакше плагіни не працюватимуть.");
+            throw new BrokenInstallException($"Rust оновлено, але uMod не встановлено ({e.Message}). Встановіть uMod ще раз перед запуском, інакше плагіни не працюватимуть.");
         }
     });
 
-    public void InstallOxide() { RequireInstalled(); _ = Background("Встановлення uMod", InstallOxide); }
+    public void InstallOxide() => _ = InstallOxideAsync();
+    public Task InstallOxideAsync() { RequireInstalled(); return Background("Встановлення uMod", InstallOxide); }
 
     async Task InstallOxide(CancellationToken ct)
     {
@@ -488,7 +495,7 @@ public sealed class ServerInstance : IDisposable
             {
                 _operation = null;
                 Activity = null;
-                State = Config.Installed && File.Exists(ExePath) ? ServerState.Stopped : ServerState.NotInstalled;
+                State = IdleState();
                 gate.Dispose();
             }
         });
