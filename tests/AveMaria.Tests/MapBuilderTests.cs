@@ -42,7 +42,8 @@ public sealed class MapBuilderTests : IDisposable
 
     [Theory]
     [InlineData("""{"PercentageTier0":0.5,"PercentageTier1":0.5,"PercentageTier2":0.5}""")]
-    [InlineData("""{"PercentageBiomeArid":1}""", true)]
+    [InlineData("""{"PercentageBiomeTemperate":1}""", true)]
+    [InlineData("""{"PercentageBiomeArid":1}""")]
     [InlineData("""{"PercentageBiomeArid":0.5}""")]
     [InlineData("""{"PercentageBiomeJungle":1.5}""")]
     [InlineData("""{"PercentageBiomeJungle":"1"}""")]

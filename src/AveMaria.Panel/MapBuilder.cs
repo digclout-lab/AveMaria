@@ -75,7 +75,8 @@ public static class WorldConfigs
         if (c.ToJsonString().Length > 100_000) throw new PanelException("Налаштувань карти забагато.");
         foreach (var key in Tiers.Concat(Biomes).Append("PercentageBiomeJungle"))
             if (c.ContainsKey(key) && Number(c[key]) is not (>= 0 and <= 1)) throw new PanelException("Частки мають бути від 0 до 100%.");
-        // Гра рахує частки підряд. Якщо разом не 100%, останній біом або зона зникає чи забирає решту карти.
+        if (Number(c["PercentageBiomeArid"]) > .9) throw new PanelException("Пустелі може бути щонайбільше 90%, бо на 100% гра її не створює.");
+        // Гра сама зводить суму до 100%, тож людина отримала б не те, що ввела. PercentageBiomeJungle вона з файлу не бере.
         foreach (var group in new[] { Tiers, Biomes })
             if (group.Any(c.ContainsKey) && Math.Abs(group.Sum(k => Number(c[k]) ?? 0) - 1) > 0.005)
                 throw new PanelException("Частки біомів і зон мають разом давати 100%.");

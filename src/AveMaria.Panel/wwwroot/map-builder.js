@@ -4,12 +4,11 @@ import { act, api, card, h, openDialog, run, toast, ui } from './ui.js';
 const COUNTS = 'MonumentCounts', PROCEDURAL = 'Procedural Map';
 const TIERS = ['PercentageTier0', 'PercentageTier1', 'PercentageTier2'];
 const BIOMES = ['PercentageBiomeArid', 'PercentageBiomeTemperate', 'PercentageBiomeTundra', 'PercentageBiomeArctic'];
-const JUNGLE = 'PercentageBiomeJungle';
 
 /** Те, з чим гра створює звичайну карту. */
 const NORMAL = {
   PercentageTier0: .3, PercentageTier1: .3, PercentageTier2: .4,
-  PercentageBiomeArid: .4, PercentageBiomeTemperate: .15, PercentageBiomeTundra: .15, PercentageBiomeArctic: .3, PercentageBiomeJungle: .5,
+  PercentageBiomeArid: .4, PercentageBiomeTemperate: .15, PercentageBiomeTundra: .15, PercentageBiomeArctic: .3,
   MainRoads: true, SideRoads: true, Trails: true, Rivers: true, Powerlines: true, AboveGroundRails: true, BelowGroundRails: true, UnderwaterLabs: true,
   PrefabBlacklist: [],
 };
@@ -81,12 +80,12 @@ export const groups = () => [
 const all = () => groups().flatMap(([, items]) => items);
 
 const switches = () => [
-  ['MainRoads', tr('Головна дорога'), tr('Кільце навколо острова')],
+  ['MainRoads', tr('Головна дорога'), tr('Кільце навколо острова, лише на карті від 4000')],
   ['SideRoads', tr('Дороги до памʼяток')],
   ['Trails', tr('Ґрунтові стежки')],
   ['Rivers', tr('Річки')],
   ['Powerlines', tr('Лінії електропередач')],
-  ['AboveGroundRails', tr('Залізниця')],
+  ['AboveGroundRails', tr('Залізниця'), tr('Лише на великій карті: кільце колії зʼявляється від 4250')],
   ['BelowGroundRails', tr('Метро'), tr('Тунелі з поїздами. Входи зникнуть теж')],
 ];
 
@@ -96,8 +95,10 @@ const presets = () => [
   [tr('Багато великих РТ'), { [COUNTS]: Object.fromEntries(all().filter(i => i.big).map(i => [i.path, 2])) }],
   [tr('Багато дрібних РТ'), { [COUNTS]: { 'monument/roadside/gas_station_1': 7, 'monument/roadside/supermarket_1': 7, 'monument/roadside/warehouse': 7, 'monument/harbor/harbor_': 4, 'monument/lighthouse/': 4 } }],
   [tr('Мирна, без РТ'), { ...without(i => !i.safe), UnderwaterLabs: false }],
-  [tr('Лише дороги'), { ...without(() => true), UnderwaterLabs: false, Powerlines: false, AboveGroundRails: false, BelowGroundRails: false }],
+  [tr('Лише головна дорога'), { ...without(() => true), UnderwaterLabs: false, Powerlines: false, AboveGroundRails: false, BelowGroundRails: false }],
 ];
+
+const MAX_DESERT = 90;
 
 /** Цілі відсотки з часток, разом рівно 100. */
 export function percents(shares) {
@@ -208,6 +209,8 @@ export function builderSection(s) {
     let values = percents(keys.map(k => config[k] ?? 0));
     const rows = keys.map((k, i) => slider(names[i], values[i], v => {
       values = rebalance(values, i, v);
+      // На 100% пустелі гра робить карту без пустелі взагалі, а на 90% вона ще працює.
+      if (keys === BIOMES && values[0] > MAX_DESERT) values = rebalance(values, 0, MAX_DESERT);
       rows.forEach((r, j) => r.show(values[j]));
       change({ ...config, ...Object.fromEntries(keys.map((key, j) => [key, values[j] / 100])) });
     }));
@@ -248,8 +251,7 @@ export function builderSection(s) {
       h('div', { class: 'split mb-top' },
         shares(tr('Природа'), tr('Разом завжди 100%: коли змінюєте одне, решта підлаштовується. На суші виходить приблизно, а пустелі помітно менше, ніж вказано.'), BIOMES,
           [tr('Пустеля'), tr('Ліс і луки'), tr('Тундра'), tr('Сніг')],
-          h('div', { class: 'mb-extra' }, slider(tr('Джунглі'), Math.round((config[JUNGLE] ?? 0) * 100), v => change({ ...config, [JUNGLE]: v / 100 })).node,
-            h('p', { class: 'small dim' }, tr('Джунглі ростуть на місці лісу й частини пустелі, тому рахуються окремо.')))),
+          h('p', { class: 'small dim' }, tr('Джунглі гра додає сама між лісом і пустелею. Змінити їхню частку вона не дає.'))),
         shares(tr('Зони'), tr('Від зони залежить, які памʼятки в ній стоять і скільки там здобичі. Найкраща здобич у небезпечній.'), TIERS,
           [tr('Спокійна'), tr('Середня'), tr('Небезпечна')],
           h('div', { class: 'mb-switches' }, h('h4', {}, tr('Дороги й річки')), switches().map(([key, name, note]) => h('label', { class: 'check' },

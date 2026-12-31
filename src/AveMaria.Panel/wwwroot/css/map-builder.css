@@ -1,4 +1,4 @@
-.mb-shares, .mb-extra, .mb-switches { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.mb-shares, .mb-switches { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .mb-shares h4, .mb-monuments h4 { margin: 0; font-size: 15px; font-weight: 600; }
 .mb-switches { padding-top: 8px; }
 .mb-slider { display: grid; grid-template-columns: minmax(90px, 9em) minmax(0, 1fr) 44px; gap: 12px; align-items: center; }
