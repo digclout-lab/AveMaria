@@ -14,6 +14,7 @@ void Log(string text)
     }
 }
 Log($"Loading {Arg("+server.hostname")}");
+if (File.Exists("startup.txt")) Log(File.ReadAllText("startup.txt"));
 var builder = WebApplication.CreateBuilder();
 builder.Logging.ClearProviders();
 builder.WebHost.ConfigureKestrel(k => k.ListenLocalhost(int.Parse(Arg("+rcon.port"))));

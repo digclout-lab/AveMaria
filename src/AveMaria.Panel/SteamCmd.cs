@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace AveMaria.Panel;
 
+/// <summary>Версія Rust у Steam. Номер збірки зростає з кожним оновленням.</summary>
+public record RustBuild(long Id, DateTime Released);
+
 /// <summary>Завантажує SteamCMD і встановлює через нього сервер Rust.</summary>
 public partial class SteamCmd(ConfigStore store, HttpClient http)
 {
@@ -22,13 +25,7 @@ public partial class SteamCmd(ConfigStore store, HttpClient http)
         }
         try
         {
-            var exe = Path.Combine(store.SteamDir, "steamcmd.exe");
-            if (!File.Exists(exe))
-            {
-                activity("Завантаження SteamCMD");
-                await using var zip = new MemoryStream(await http.GetByteArrayAsync(Url, ct));
-                ZipFile.ExtractToDirectory(zip, store.SteamDir, true);
-            }
+            var exe = await ExeAsync(activity, ct);
             activity("Підключення до Steam");
             Directory.CreateDirectory(dir);
             // Перший запуск SteamCMD оновлює сам себе і часто завершується з помилкою, тому пробуємо тричі.
@@ -41,6 +38,82 @@ public partial class SteamCmd(ConfigStore store, HttpClient http)
         }
         finally { OneAtATime.Release(); }
     }
+
+    async Task<string> ExeAsync(Action<string>? activity, CancellationToken ct)
+    {
+        var exe = Path.Combine(store.SteamDir, "steamcmd.exe");
+        if (File.Exists(exe)) return exe;
+        activity?.Invoke("Завантаження SteamCMD");
+        await using var zip = new MemoryStream(await http.GetByteArrayAsync(Url, ct));
+        ZipFile.ExtractToDirectory(zip, store.SteamDir, true);
+        return exe;
+    }
+
+    /// <summary>Питає у Steam останню публічну версію Rust, нічого не завантажуючи. wait: скільки чекати, доки SteamCMD звільниться.</summary>
+    public virtual async Task<RustBuild> LatestAsync(TimeSpan wait, CancellationToken ct)
+    {
+        if (!await OneAtATime.WaitAsync(wait, ct)) throw new PanelException("SteamCMD зараз зайнятий іншим сервером. Спробуйте пізніше.");
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromMinutes(4));
+        try
+        {
+            var exe = await ExeAsync(null, limit.Token);
+            // Перший запуск SteamCMD лише оновлює сам себе, тому пробуємо тричі.
+            for (var attempt = 0; attempt < 3; attempt++)
+            {
+                // Без цього SteamCMD може показати стару версію зі свого кешу.
+                try { if (Directory.Exists(Path.Combine(store.SteamDir, "appcache"))) Directory.Delete(Path.Combine(store.SteamDir, "appcache"), true); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                if (ParseLatest(await OutputAsync(exe, limit.Token)) is { } build) return build;
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException || e is OperationCanceledException && !ct.IsCancellationRequested) { }
+        finally { OneAtATime.Release(); }
+        throw new PanelException("Steam не відповів, тому останню версію Rust не визначено. Перевірте інтернет і спробуйте ще раз.");
+    }
+
+    static async Task<string> OutputAsync(string exe, CancellationToken ct)
+    {
+        var info = new ProcessStartInfo(exe)
+        {
+            WorkingDirectory = Path.GetDirectoryName(exe)!, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardInput = true
+        };
+        foreach (var a in new[] { "+login", "anonymous", "+app_info_update", "1", "+app_info_print", RustAppId, "+quit" }) info.ArgumentList.Add(a);
+        using var p = Process.Start(info)!;
+        p.StandardInput.Close();
+        try
+        {
+            var text = await p.StandardOutput.ReadToEndAsync(ct);
+            await p.WaitForExitAsync(ct);
+            return text;
+        }
+        catch (OperationCanceledException) { p.Kill(true); throw; }
+    }
+
+    /// <summary>Знаходить гілку public у відповіді app_info_print. null: Steam не дав відповіді.</summary>
+    public static RustBuild? ParseLatest(string text)
+    {
+        var at = text.IndexOf("\"branches\"", StringComparison.Ordinal);
+        if (at < 0 || PublicBranch().Match(text, at) is not { Success: true } branch) return null;
+        return Number(branch.Value, "buildid") is { } id && Number(branch.Value, "timeupdated") is { } time
+            ? new(id, DateTimeOffset.FromUnixTimeSeconds(time).UtcDateTime) : null;
+    }
+
+    static long? Number(string vdf, string key) =>
+        Regex.Match(vdf, $"\"{key}\"\\s+\"(\\d{{1,18}})\"") is { Success: true } m ? long.Parse(m.Groups[1].Value) : null;
+
+    static string Manifest(string dir)
+    {
+        try { return File.ReadAllText(Path.Combine(dir, "steamapps", $"appmanifest_{RustAppId}.acf")); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return ""; }
+    }
+
+    /// <summary>Встановлена збірка. null: невідомо, файли потрапили сюди не через SteamCMD.</summary>
+    public static long? InstalledBuild(string dir) => Number(Manifest(dir), "buildid") is { } id and > 0 ? id : null;
+    public static long? InstalledSize(string dir) => Number(Manifest(dir), "SizeOnDisk");
+    /// <summary>Оновлення обірвалося: частина файлів може бути стара, частина нова. 4: усе встановлено, 6: те саме, але є новіша версія.</summary>
+    public static bool IsPartial(string dir) => Number(Manifest(dir), "StateFlags") is { } flags && flags is not (4 or 6);
 
     static async Task<bool> RunAsync(string exe, string dir, ConsoleLog log, Action<string> activity, CancellationToken ct)
     {
@@ -103,5 +176,6 @@ public partial class SteamCmd(ConfigStore store, HttpClient http)
     }
 
     [GeneratedRegex(@"^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\]\s*")] private static partial Regex Timestamp();
+    [GeneratedRegex("""\"public\"\s*\{[^{}]*\}""")] private static partial Regex PublicBranch();
     [GeneratedRegex(@"progress: (\d+[.,]\d+)")] private static partial Regex Progress();
 }

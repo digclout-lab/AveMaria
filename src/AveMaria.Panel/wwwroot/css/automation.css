@@ -1,3 +1,4 @@
 /* automation */
 .discord-events .row { margin-top: 8px; gap: 10px 20px; }
 .discord-events .check { gap: 8px; }
+.upd-badge { justify-self: start; }

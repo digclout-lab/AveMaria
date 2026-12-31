@@ -10,19 +10,20 @@ public class OxideService(ConfigStore store, HttpClient http)
 {
     const string Api = "https://api.github.com/repos/OxideMod/Oxide.Rust/releases/latest";
 
-    public async Task<(string Version, string Url, string Sha256)> LatestAsync(CancellationToken ct)
+    public virtual async Task<(string Version, string Url, string Sha256, DateTime Published)> LatestAsync(CancellationToken ct)
     {
         using var doc = JsonDocument.Parse(await http.GetStringAsync(Api, ct));
         var asset = doc.RootElement.GetProperty("assets").EnumerateArray()
             .First(a => a.GetProperty("name").GetString() == "Oxide.Rust.zip");
         return (doc.RootElement.GetProperty("tag_name").GetString()!,
             asset.GetProperty("browser_download_url").GetString()!,
-            asset.GetProperty("digest").GetString()!.Replace("sha256:", ""));
+            asset.GetProperty("digest").GetString()!.Replace("sha256:", ""),
+            doc.RootElement.GetProperty("published_at").GetDateTime());
     }
 
     public virtual async Task<string> InstallAsync(string dir, CancellationToken ct)
     {
-        var (version, url, sha) = await LatestAsync(ct);
+        var (version, url, sha, _) = await LatestAsync(ct);
         var cached = Path.Combine(store.CacheDir, $"oxide-{sha}.zip");
         if (!File.Exists(cached))
         {
