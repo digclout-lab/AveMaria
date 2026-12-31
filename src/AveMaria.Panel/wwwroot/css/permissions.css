@@ -1,1 +1,15 @@
-/* permissions */
+.tabs.perm-modes { margin: 0; }
+.perm-split { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 14px; align-items: start; }
+.perm-groups { display: grid; gap: 6px; }
+.perm-groups button { display: grid; justify-items: start; justify-content: stretch; gap: 0; padding: 8px 12px; text-align: left; font-weight: 400; border-color: transparent; background: none; overflow-wrap: anywhere; }
+.perm-groups button[aria-pressed=true] { border-color: #2a4f46; background: linear-gradient(#1a332f, #11211f); }
+.perms details { border-top: 1px solid var(--line); }
+.perms summary { padding: 10px 0; cursor: pointer; }
+.perms summary:hover b { color: var(--mint); }
+.perms summary .small { margin-left: 10px; }
+.perm { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; min-height: 34px; padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+.perm:hover { background: var(--raise); }
+.perm code { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.perm input { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--mint); cursor: pointer; }
+.perm:has(:disabled) { cursor: default; }
+@media (max-width: 1080px) { .perm-split { grid-template-columns: minmax(0, 1fr); } }

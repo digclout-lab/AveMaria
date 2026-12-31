@@ -38,7 +38,7 @@ app.Map("/{password}", async (HttpContext c, string password) =>
             "status" => "players : 3 (50 max)\nпривіт",
             "affinity" => System.Diagnostics.Process.GetCurrentProcess().ProcessorAffinity.ToString("X"),
             "server.save" => "Saving complete",
-            _ => players.Reply(command)
+            _ => FakeOxide.Reply(command) ?? players.Reply(command)
         };
         if (command == "server.save")
         {

@@ -28,6 +28,7 @@ public sealed class ServerInstance : IDisposable
     CancellationTokenSource? _operation;
     ServerSettings? _launched;
     volatile bool _intentional;
+    volatile bool _loaded;
 
     public ServerConfig Config { get; private set; }
     public ServerState State { get; private set; }
@@ -169,6 +170,7 @@ public sealed class ServerInstance : IDisposable
     {
         _process = p;
         _intentional = false;
+        _loaded = false;
         State = ServerState.Starting;
         _run = Task.Run(() => RunAsync(p, logOffset));
     }
@@ -265,6 +267,7 @@ public sealed class ServerInstance : IDisposable
                         foreach (var c in chars.AsSpan(0, count))
                         {
                             if (c != '\n') { line.Append(c); continue; }
+                            if (line.ToString().Contains("Server startup complete")) _loaded = true;
                             if (filter.Next(line.ToString()) is { } text) Log.Add("log", text);
                             line.Clear();
                         }
@@ -281,6 +284,7 @@ public sealed class ServerInstance : IDisposable
 
     async Task RconAsync(CancellationToken ct)
     {
+        long? answered = null;
         try
         {
             while (!ct.IsCancellationRequested)
@@ -292,9 +296,12 @@ public sealed class ServerInstance : IDisposable
                     _rcon = client;
                     while (client.Connected && !ct.IsCancellationRequested)
                     {
-                        // Перша відповідь означає, що світ завантажено і сервер обробляє команди.
+                        // Rust відповідає ще до того, як завантажить обʼєкти зі збереження: збережений у цю мить
+                        // світ був би майже порожній. Тому чекаємо рядок у журналі, а якщо гра колись
+                        // перестане його писати, то 10 хвилин від першої відповіді.
                         if (await client.SendAsync("serverinfo", TimeSpan.FromSeconds(5)) is { } reply && ReadInfo(reply)
-                            && State == ServerState.Starting)
+                            && State == ServerState.Starting
+                            && (_loaded || Stopwatch.GetElapsedTime(answered ??= Stopwatch.GetTimestamp()) > TimeSpan.FromMinutes(10)))
                         {
                             State = ServerState.Running;
                             Log.Add("panel", "Сервер готовий.");

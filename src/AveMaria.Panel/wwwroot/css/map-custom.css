@@ -1,1 +1,5 @@
-/* map-custom */
+.custom-now { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.custom-now > div { flex: 1 1 260px; min-width: 0; }
+.custom-now code, .custom-link code { overflow-wrap: anywhere; }
+details.small summary { cursor: pointer; color: var(--mint); }
+details.small p { margin-top: 8px; }
