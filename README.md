@@ -101,7 +101,8 @@ A `.dll` mod has full access to your computer. Only install mods from authors yo
 - **Memory:** the limit is strict. If a server exceeds it, it will crash.
 - **Player access:** open the game port and the query port (UDP) on your router. The panel and RCON are not accessible from the internet.
 - **Port 5080 is in use:** change `Port` in `appsettings.json`.
-- **Forgot your password:** close the panel, delete `data/auth.json` and start the panel again.
+- **Forgot your password:** another administrator can set a new one on the Access page. If there is none, close the panel, delete `data/auth.json` and start the panel again. This removes all panel users.
+- **Opening the panel from another device:** turn it on on the Access page of the PC that runs the panel. It uses HTTPS on a separate port (5443) and is off by default. Do not forward this port on your router: use a VPN such as Tailscale or WireGuard.
 
 ## Development
 
