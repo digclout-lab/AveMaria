@@ -42,7 +42,7 @@ What we plan to add to AveMaria. The order may change, and there are no fixed da
 - [ ] **Backups.** Save the world, settings and plugins manually or on a schedule, and restore them with one click.
 - [ ] **Scheduled restarts.** Players get a chat warning 15, 5 and 1 minute before the restart.
 - [ ] **Start with Windows.** The panel and the servers you choose start on their own after the PC reboots.
-- [ ] **Translated `server.cfg` descriptions.** The descriptions of the Pro level settings in all 10 languages, not only in English.
+- [ ] **`server.cfg` descriptions in Ukrainian.** The descriptions of the Pro level settings in Ukrainian. English stays the base language, and other languages will follow over time.
 
 ### 1.2: Running a server
 
