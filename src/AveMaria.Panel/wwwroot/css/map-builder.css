@@ -1,1 +1,19 @@
-/* map-builder */
+.mb-shares, .mb-extra, .mb-switches { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.mb-shares h4, .mb-monuments h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.mb-switches { padding-top: 8px; }
+.mb-slider { display: grid; grid-template-columns: minmax(90px, 9em) minmax(0, 1fr) 44px; gap: 12px; align-items: center; }
+.mb-slider input { width: 100%; min-height: 28px; padding: 0; border: 0; background: none; accent-color: var(--mint); }
+.mb-slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.mb-switches .check > span, .mb-item .check > span { display: grid; min-width: 0; }
+.mb-monuments details { border-top: 1px solid var(--line); }
+.mb-monuments summary { padding: 11px 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-monuments summary:hover b { color: var(--mint); }
+.mb-monuments summary b { margin-right: 10px; }
+.mb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 8px 28px; padding: 2px 0 14px; }
+.mb-item { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; align-items: center; }
+.mb-item.off .check { color: var(--dim); }
+.mb-item input[type=checkbox] { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--mint); }
+.mb-item input[type=number] { min-height: 36px; padding: 4px 10px; }
+.mb-item input:disabled { opacity: .4; }
+.mb-own { display: inline-flex; align-items: center; }
+.mb-top { gap: 20px 36px; }
