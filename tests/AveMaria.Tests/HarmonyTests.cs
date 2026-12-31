@@ -50,6 +50,18 @@ public partial class ServerTests
     }
 
     [Fact]
+    public async Task Harmony_mod_is_reloaded_only_when_active()
+    {
+        await HarmonyMods.SaveAsync(_server, "Mod.dll", Dll("0Harmony"));
+        await Assert.ThrowsAsync<PanelException>(() => HarmonyMods.ReloadAsync(_server, "Mod"));
+        await Run();
+        await HarmonyMods.ReloadAsync(_server, "Mod");
+        Assert.Equal(["harmony.load Mod"], Commands());
+        await HarmonyMods.SetEnabledAsync(_server, "Mod", false);
+        await Assert.ThrowsAsync<PanelException>(() => HarmonyMods.ReloadAsync(_server, "Mod"));
+    }
+
+    [Fact]
     public async Task Harmony_reports_mod_that_rust_rejected()
     {
         await Run();

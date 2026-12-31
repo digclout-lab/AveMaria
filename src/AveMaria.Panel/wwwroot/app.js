@@ -8,7 +8,7 @@ const STATES = {
   starting: tr('Запускається'), running: tr('Працює'), stopping: tr('Зупиняється'),
 };
 const TABS = { console: tr('Консоль'), settings: tr('Налаштування'), cfg: 'server.cfg', mods: tr('Моди'), plugins: tr('Плагіни') };
-const LEVELS = { 'Procedural Map': tr('Процедурна'), Barren: 'Barren', HapisIsland: 'Hapis Island', CraggyIsland: 'Craggy Island', SavasIsland: 'Savas Island' };
+const LEVELS = { 'Procedural Map': tr('Процедурна'), CraggyIsland: 'Craggy Island' };
 
 let data = null;      // останній /api/overview
 let shell = null;     // постійні вузли сторінки
@@ -666,6 +666,10 @@ async function drawMods(s, body) {
 
 // ---- Плагіни ----
 
+// Поки моди обробляються по черзі, іншу дію з ними почати не можна.
+let modsBusy = false;
+let modsRuns = 0;
+
 function drawPlugins(s, body) {
   const url = `/servers/${s.id}/plugins`;
   // Harmony працює і без uMod. Зміна стану сервера оновлює лише цей блок, щоб не губити пошук.
@@ -673,8 +677,10 @@ function drawPlugins(s, body) {
   let state;
   shell.tick = () => {
     const now = current();
-    if (!now || now.state === state) return;
-    state = now.state;
+    if (!now || modsBusy && state) return;
+    const next = `${now.state} ${modsRuns}`;
+    if (next === state) return;
+    state = next;
     harmony.replaceChildren();
     drawHarmony(now, harmony);
   };
@@ -747,9 +753,15 @@ function drawPlugins(s, body) {
 
 function drawHarmony(s, body) {
   const url = `/servers/${s.id}/harmony`;
-  const blocked = s.state === 'notInstalled' || s.state === 'installing';
+  const notReady = s.state === 'notInstalled' || s.state === 'installing';
+  const blocked = notReady || modsBusy;
   const running = s.state === 'running';
-  const list = h('div', { class: 'list' });
+  const list = h('div', { class: 'list', inert: modsBusy });
+  const bar = h('div', { class: 'row bulk' });
+  const failures = h('div', { class: 'stack', role: 'alert' });
+  const head = h('div', { class: 'row spread' });
+  const picked = new Set();
+  let mods = [];
   const check = act(tr('Перевірити оновлення'), '', () => loadUpdates(true), null, 'update');
 
   async function loadUpdates(fresh) {
@@ -763,16 +775,41 @@ function drawHarmony(s, body) {
 
   function installFromGitHub() {
     const repo = h('input', { type: 'text', required: true, spellcheck: false, placeholder: tr('власник/назва'), value: update?.repo && !list.querySelector('[data-mod="Kits"]') ? update.repo : '' });
-    const files = h('div', { class: 'row' });
+    const files = h('div', { class: 'stack' });
     const install = async (value, file) => {
+      files.inert = true;
       try {
         const r = await api('POST', `${url}/github`, { repo: value, file });
-        if (r.choices) return files.replaceChildren(...r.choices.map(c => act(c, '', () => install(value, c))));
+        if (r.choices) {
+          button.hidden = true; // далі вибирають зі списку
+          return files.replaceChildren(h('p', {}, tr('Виберіть мод або встановіть усі. Якщо на сервері вже є плагіни uMod з такими самими назвами, спершу видаліть їх.')),
+            h('div', {}, act(tr`Встановити всі (${r.choices.length})`, 'primary', () => installAll(value, r.choices))),
+            h('div', { class: 'row' }, r.choices.map(c => act(c, '', () => install(value, c)))));
+        }
         d.close();
         toast(`${r.name}: ${r.live ? tr('завантажено й підключено') : tr('завантажено')}`);
-      } finally { load(); }
+      } finally { files.inert = false; load(); }
+    };
+    // Помилка одного мода не зупиняє решту, а закрите вікно зупиняє.
+    const installAll = async (value, all) => {
+      const status = h('p', { role: 'status' });
+      const failed = [];
+      let done = 0;
+      repo.disabled = modsBusy = true;
+      files.replaceChildren(status);
+      for (const [i, c] of all.entries()) {
+        if (!d.open) break;
+        status.textContent = tr`Встановлення ${i + 1} з ${all.length}: ${c}`;
+        try { await api('POST', `${url}/github`, { repo: value, file: c }); done++; }
+        catch (e) { failed.push(h('p', { class: 'small bad' }, `${c}: ${e.message}`)); }
+      }
+      repo.disabled = button.hidden = false;
+      finish();
+      toast(tr`Встановлено модів: ${done}`);
+      if (failed.length) files.replaceChildren(h('p', {}, tr`Не вдалося встановити: ${failed.length}`), ...failed); else d.close();
     };
     const button = h('button', { class: 'primary' }, tr('Встановити'));
+    repo.oninput = () => { button.hidden = false; files.replaceChildren(); };
     const d = openDialog(h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); run(button, () => install(repo.value)); } },
       h('h3', {}, tr('Встановити з GitHub')),
       h('label', { class: 'field' }, h('span', {}, tr('Репозиторій GitHub')), repo, h('span', { class: 'small dim' }, tr('Панель візьме файл .dll з останнього випуску й далі стежитиме за оновленнями.'))),
@@ -789,10 +826,62 @@ function drawHarmony(s, body) {
       h('div', { class: 'row' }, button, h('button', { type: 'button', onclick: () => d.close() }, tr('Скасувати')))));
   }
 
+  /** Панель дій над вибраними модами. */
+  function drawBar() {
+    if (modsBusy) return;
+    const chosen = mods.filter(m => picked.has(m.name));
+    const button = (label, cls, targets, action, why) => h('button', { type: 'button', class: cls, disabled: !targets.length, title: why || '', onclick: () => action(targets) }, label);
+    bar.hidden = !mods.length;
+    bar.replaceChildren(
+      h('label', { class: 'check' }, h('input', {
+        type: 'checkbox', disabled: blocked, checked: chosen.length > 0 && chosen.length === mods.length, indeterminate: chosen.length > 0 && chosen.length < mods.length,
+        onchange: e => { picked.clear(); if (e.currentTarget.checked) mods.forEach(m => picked.add(m.name)); for (const x of list.querySelectorAll('[data-pick]')) x.checked = picked.has(x.dataset.pick); drawBar(); bar.querySelector('input').focus(); },
+      }), chosen.length ? tr`Вибрано: ${chosen.length}` : tr('Вибрати всі')),
+      ...(chosen.length ? [
+        button(tr('Перезавантажити'), '', running ? chosen.filter(m => m.enabled && m.isMod) : [], t => bulk(t, m => api('POST', `${url}/${m.name}/reload`)), !running && tr('Перезавантажити можна лише ввімкнений мод, коли сервер працює.')),
+        button(tr('Увімкнути'), '', chosen.filter(m => !m.enabled), t => bulk(t, m => api('POST', `${url}/${m.name}/enable`))),
+        button(tr('Вимкнути'), '', chosen.filter(m => m.enabled), t => bulk(t, m => api('POST', `${url}/${m.name}/disable`))),
+        button(tr('Видалити'), 'danger', chosen, confirmRemoveMany),
+      ] : []));
+  }
+
+  /** Виконує дію по черзі. Помилка одного мода не зупиняє решту. */
+  async function bulk(targets, action) {
+    const failed = [];
+    const status = h('span', { role: 'status' });
+    bar.replaceChildren(status);
+    failures.replaceChildren();
+    modsBusy = list.inert = head.inert = true;
+    for (const [i, m] of targets.entries()) {
+      status.textContent = `${i + 1} / ${targets.length}: ${m.name}`;
+      try { await action(m); } catch (e) { failed.push(h('p', { class: 'small bad' }, `${m.name}: ${e.message}`)); }
+    }
+    list.inert = head.inert = false;
+    failures.replaceChildren(...failed);
+    toast(tr`Готово: ${targets.length - failed.length} з ${targets.length}`, failed.length > 0);
+    await finish();
+  }
+
+  /** Якщо сторінку тим часом перемалювали, її список оновить shell.tick. */
+  function finish() {
+    modsBusy = false;
+    if (bar.isConnected) return load();
+    modsRuns++;
+    shell?.tick?.();
+  }
+
+  function confirmRemoveMany(targets) {
+    const d = openDialog(h('div', { class: 'stack' }, h('h3', {}, tr`Видалити вибрані моди (${targets.length})?`), h('p', {}, targets.map(m => m.name).join(', ')),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'danger', onclick: () => { d.close(); bulk(targets, m => api('DELETE', `${url}/${m.name}`)); } }, tr('Видалити')),
+        h('button', { type: 'button', onclick: () => d.close() }, tr('Скасувати')))));
+  }
+
   async function load() {
-    let mods;
-    try { mods = await api('GET', url); } catch (e) { return toast(e.message, true); }
-    list.replaceChildren(...(mods.length ? mods.map(m => h('div', { class: m.enabled ? 'item' : 'item off' },
+    try { mods = await api('GET', url); } catch (e) { drawBar(); return toast(e.message, true); }
+    for (const name of picked) if (!mods.some(m => m.name === name)) picked.delete(name);
+    drawBar();
+    list.replaceChildren(...(mods.length ? mods.map(m => h('div', { class: m.enabled ? 'item pickable' : 'item pickable off' },
+      h('input', { type: 'checkbox', disabled: blocked, checked: picked.has(m.name), 'data-pick': m.name, 'aria-label': m.name, onchange: e => { if (e.currentTarget.checked) picked.add(m.name); else picked.delete(m.name); drawBar(); } }),
       h('div', {}, h('b', {}, m.name), h('div', { class: 'small dim' }, [m.version && tr`Версія ${m.version}`, !m.isMod && tr('допоміжна бібліотека'), !m.enabled && tr('вимкнено')].filter(Boolean).join(', ')), h('div', { class: 'row', 'data-mod': m.name })),
       h('div', { class: 'row' },
         h('button', { class: 'link', onclick: () => editSource(m) }, 'GitHub'),
@@ -819,12 +908,12 @@ function drawHarmony(s, body) {
       load();
     },
   });
-  body.append(card(
-    h('div', { class: 'row spread' }, h('h3', {}, tr('Harmony-моди')), h('div', { class: 'row' }, check, h('button', { disabled: blocked, onclick: installFromGitHub }, tr('Встановити з GitHub')),
-      h('button', { class: 'primary', disabled: blocked, onclick: () => file.click() }, icon('upload'), tr('Завантажити .dll'))), file),
+  head.append(h('h3', {}, tr('Harmony-моди')), h('div', { class: 'row' }, check, h('button', { disabled: blocked, onclick: installFromGitHub }, tr('Встановити з GitHub')),
+      h('button', { class: 'primary', disabled: blocked, onclick: () => file.click() }, icon('upload'), tr('Завантажити .dll'))), file);
+  body.append(card(head,
     h('p', {}, tr('Rust підтримує ці моди сам, uMod для них не потрібен.')),
-    h('p', { class: 'dim' }, blocked ? tr('Моди можна додати, коли сервер буде встановлено.') : running ? tr('Сервер працює, тому зміни діють одразу. Результат видно в консолі.') : tr('Зміни почнуть діяти після запуску сервера.')),
-    list,
+    h('p', { class: 'dim' }, notReady ? tr('Моди можна додати, коли сервер буде встановлено.') : running ? tr('Сервер працює, тому зміни діють одразу. Результат видно в консолі.') : tr('Зміни почнуть діяти після запуску сервера.')),
+    bar, failures, list,
     h('p', { class: 'notice' }, tr('Файл .dll має повний доступ до цього ПК. Завантажуйте моди лише від авторів, яким довіряєте. Після оновлення Rust мод може потребувати нової версії.'))));
   load();
 }

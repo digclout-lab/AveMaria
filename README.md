@@ -57,6 +57,7 @@ What we plan to add to AveMaria. The order may change, and there are no fixed da
 
 ### Done
 
+- [x] **1.0.3:** install all Harmony mods of a repository at once; reload, enable, disable or delete several mods together. Maps that are no longer in Rust are removed from the list.
 - [x] **1.0.2:** [20 Harmony mods](mods/README.md) that work without uMod.
 - [x] **1.0.1:** on the first start, the panel uses the language of your browser. An icon in the system tray opens and closes the panel.
 - [x] **1.0.0:** server creation and updates, CPU cores and memory limits, console, `server.cfg` editor, uMod plugins, Harmony mods, the Kits mod, 10 languages, updates from GitHub. See [releases](../../releases).
@@ -85,7 +86,7 @@ The screenshots show test servers.
 
 ## Updating mods from GitHub
 
-On the **Plugins** tab, click **Install from GitHub** and specify the repository. Our mods are in `digclout-lab/AveMaria`: choose one from the list. The panel downloads the `.dll` file from the latest release, remembers the repository and shows the **Update** button when a newer version becomes available. For a mod you uploaded yourself, click **GitHub** next to it.
+On the **Plugins** tab, click **Install from GitHub** and specify the repository. Our mods are in `digclout-lab/AveMaria`: choose one from the list, or install all of them at once. The panel downloads the `.dll` file from the latest release, remembers the repository and shows the **Update** button when a newer version becomes available. For a mod you uploaded yourself, click **GitHub** next to it. Tick several mods to reload, enable, disable or delete them together.
 
 A `.dll` mod has full access to your computer. Only install mods from authors you trust.
 

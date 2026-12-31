@@ -189,9 +189,10 @@ api.MapPost("/servers/{id}/harmony/upload/{file}", async (string id, string file
 });
 api.MapPost("/servers/{id}/harmony/{name}/enable", async (string id, string name) => new { live = await HarmonyMods.SetEnabledAsync(servers.Get(id), name, true) });
 api.MapPost("/servers/{id}/harmony/{name}/disable", async (string id, string name) => new { live = await HarmonyMods.SetEnabledAsync(servers.Get(id), name, false) });
+api.MapPost("/servers/{id}/harmony/{name}/reload", (string id, string name) => HarmonyMods.ReloadAsync(servers.Get(id), name));
 api.MapDelete("/servers/{id}/harmony/{name}", (string id, string name) => HarmonyMods.DeleteAsync(servers.Get(id), name));
 api.MapGet("/servers/{id}/harmony/updates", (string id, bool? fresh, HarmonyUpdates u, CancellationToken ct) => u.CheckAsync(servers.Get(id), fresh == true, ct));
-api.MapPost("/servers/{id}/harmony/github", (string id, RepoBody b, HarmonyUpdates u, CancellationToken ct) => u.InstallAsync(servers.Get(id), b.Repo, b.File, ct));
+api.MapPost("/servers/{id}/harmony/github", (string id, RepoBody b, HarmonyUpdates u, CancellationToken ct) => u.InstallAsync(servers.Get(id), b.Repo, b.File, ct, fresh: b.File is null));
 api.MapPost("/servers/{id}/harmony/{name}/source", (string id, string name, RepoBody b, HarmonyUpdates u, CancellationToken ct) => u.SetSourceAsync(servers.Get(id), name, b.Repo, ct));
 api.MapPost("/servers/{id}/harmony/{name}/update", (string id, string name, HarmonyUpdates u, CancellationToken ct) => u.UpdateAsync(servers.Get(id), name, ct));
 

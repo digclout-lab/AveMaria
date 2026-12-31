@@ -77,6 +77,7 @@ public sealed class ServerInstance : IDisposable
         if (State == ServerState.NotInstalled) throw new PanelException("Спершу встановіть сервер.");
         if (State != ServerState.Stopped) throw new PanelException("Сервер уже працює.");
         var s = Config.Settings;
+        if (!Rules.Levels.Contains(s.Level)) throw new PanelException($"Карти {s.Level} у Rust більше немає. Виберіть іншу карту в налаштуваннях і збережіть їх.");
         CheckPortsFree(s);
 
         Directory.CreateDirectory(Path.GetDirectoryName(CfgPath)!);

@@ -2,8 +2,8 @@ namespace AveMaria.Panel;
 
 public static class Rules
 {
-    public static readonly string[] Levels =
-        ["Procedural Map", "Barren", "HapisIsland", "CraggyIsland", "SavasIsland"];
+    /// <summary>Карти, які є у грі. Barren, HapisIsland і SavasIsland з Rust прибрано: сервер із ними запускається без світу.</summary>
+    public static readonly string[] Levels = ["Procedural Map", "CraggyIsland"];
 
     /// <summary>Перевіряє поля. Кидає PanelException з поясненням, що виправити.</summary>
     public static void Validate(ServerSettings s, IEnumerable<ServerSettings> others, int cpuCount, long totalRamMb)

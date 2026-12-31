@@ -4,7 +4,7 @@ These mods do the work of popular uMod plugins, but do not need uMod: the game l
 
 ## Installation
 
-In the panel, open the server, go to the **Plugins** tab, click **Install from GitHub**, enter `digclout-lab/AveMaria` and choose a mod. The panel will then watch for updates. Or download the `.dll` from the [latest release](../../../releases/latest) and put the file into the `HarmonyMods` folder next to `RustDedicated.exe`, then restart the server or enter `harmony.load <Mod>` in the console.
+In the panel, open the server, go to the **Plugins** tab, click **Install from GitHub**, enter `digclout-lab/AveMaria` and choose a mod or click **Install all**. The panel will then watch for updates. Or download the `.dll` from the [latest release](../../../releases/latest) and put the file into the `HarmonyMods` folder next to `RustDedicated.exe`, then restart the server or enter `harmony.load <Mod>` in the console.
 
 Do not use a mod together with the same uMod plugin.
 

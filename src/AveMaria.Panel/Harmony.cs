@@ -72,6 +72,15 @@ public static partial class HarmonyMods
         return live;
     }
 
+    /// <summary>Гра сама вивантажує стару копію мода перед завантаженням.</summary>
+    public static async Task ReloadAsync(ServerInstance server, string name)
+    {
+        var path = Path.Combine(Enabled(server.Dir), Check(name) + ".dll");
+        if (server.State != ServerState.Running || !File.Exists(path) || Inspect(File.ReadAllBytes(path)) is not { IsMod: true })
+            throw new PanelException("Перезавантажити можна лише ввімкнений мод, коли сервер працює.");
+        await LoadAsync(server, name);
+    }
+
     public static async Task DeleteAsync(ServerInstance server, string name)
     {
         var path = Path.Combine(Enabled(server.Dir), Check(name) + ".dll");
@@ -90,7 +99,7 @@ public static partial class HarmonyMods
     {
         var before = server.Log.Snapshot().LastOrDefault()?.Seq ?? 0;
         await server.CommandAsync($"harmony.load {name}");
-        for (var i = 0; i < 50; i++)
+        for (var i = 0; i < 150; i++) // до 15 секунд: великі моди на завантаженому сервері підключаються довго
         {
             var lines = server.Log.Snapshot().Where(l => l.Seq > before && l.Kind == "log" && l.Text.Contains("[HarmonyLoader")).ToList();
             if (lines.Any(l => l.Text.Contains("Failed to"))) break;

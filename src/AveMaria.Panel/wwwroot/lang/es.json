@@ -432,5 +432,16 @@
  "Нової версії немає.": "No hay ninguna versión nueva.",
  "GitHub не повідомив контрольну суму оновлення. Файл не встановлено.": "GitHub no ha facilitado la suma de comprobación de la actualización. El archivo no se ha instalado.",
  "В оновленні немає файлу AveMaria.exe.": "La actualización no contiene el archivo AveMaria.exe.",
- "Відкрити панель": "Abrir el panel"
+ "Відкрити панель": "Abrir el panel",
+ "Виберіть мод або встановіть усі. Якщо на сервері вже є плагіни uMod з такими самими назвами, спершу видаліть їх.": "Elige un mod o instálalos todos. Si el servidor ya tiene complementos de uMod con los mismos nombres, elimínalos primero.",
+ "Встановити всі ({0})": "Instalar todos ({0})",
+ "Встановлення {0} з {1}: {2}": "Instalando {0} de {1}: {2}",
+ "Встановлено модів: {0}": "Mods instalados: {0}",
+ "Не вдалося встановити: {0}": "No se pudieron instalar: {0}",
+ "Карти {0} у Rust більше немає. Виберіть іншу карту в налаштуваннях і збережіть їх.": "Rust ya no tiene el mapa {0}. Elige otro mapa en la configuración y guarda los cambios.",
+ "Вибрати всі": "Seleccionar todos",
+ "Перезавантажити": "Recargar",
+ "Видалити вибрані моди ({0})?": "¿Eliminar los mods seleccionados ({0})?",
+ "Готово: {0} з {1}": "Hecho: {0} de {1}",
+ "Перезавантажити можна лише ввімкнений мод, коли сервер працює.": "Un mod solo se puede recargar cuando está activado y el servidor está en funcionamiento."
 }

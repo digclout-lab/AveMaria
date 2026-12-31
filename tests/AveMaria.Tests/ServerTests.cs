@@ -141,6 +141,14 @@ public sealed partial class ServerTests : IDisposable
     }
 
     [Fact]
+    public void Map_removed_from_the_game_is_reported()
+    {
+        _server.Update(c => c with { Settings = c.Settings with { Level = "Barren" } });
+        Assert.Contains("Barren", Assert.Throws<PanelException>(_server.Start).Message);
+        Assert.Equal(ServerState.Stopped, _server.State);
+    }
+
+    [Fact]
     public async Task Rust_update_reinstalls_oxide()
     {
         _server.InstallOxide();

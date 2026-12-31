@@ -11,10 +11,11 @@ public partial class ServerTests
     {
         public Dictionary<string, byte[]> Files = [];
         public bool BadDigest;
-        public int Id = 1;
+        public int Id = 1, Requests;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
         {
             var path = r.RequestUri!.AbsolutePath;
+            if (path.StartsWith("/repos/")) Requests++;
             if (path == "/repos/a/b/releases/latest") return Task.FromResult(new HttpResponseMessage { Content = new StringContent(JsonSerializer.Serialize(new
             {
                 tag_name = "v9.0.0", body = "", html_url = "https://github.com/a/b",
@@ -62,6 +63,19 @@ public partial class ServerTests
         gh.BadDigest = true;
         await Assert.ThrowsAsync<PanelException>(() => mods.InstallAsync(_server, "a/b", "One.dll", default));
         Assert.Empty(HarmonyMods.List(_server.Dir));
+    }
+
+    [Fact]
+    public async Task All_mods_of_a_release_need_one_github_request()
+    {
+        var gh = new FakeGitHub { Files = { ["One.dll"] = Dll("0Harmony"), ["Second.dll"] = Dll("0Harmony") } };
+        var mods = Mods(gh);
+        foreach (var file in (await mods.InstallAsync(_server, "a/b", null, default)).Choices!)
+            await mods.InstallAsync(_server, "a/b", file, default, fresh: false);
+        Assert.Equal(["One", "Second"], HarmonyMods.List(_server.Dir).Select(m => m.Name));
+        Assert.Equal(1, gh.Requests);
+        Assert.Equal(2, (await mods.CheckAsync(_server, true, default)).Length);
+        Assert.Equal(2, gh.Requests);
     }
 
     [Fact]

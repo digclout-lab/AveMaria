@@ -29,12 +29,16 @@ public class HarmonyUpdates(GitHubReleases github, ConfigStore store)
     public async Task<ModUpdate[]> CheckAsync(ServerInstance server, bool fresh, CancellationToken ct)
     {
         var sources = Sources(server.Dir);
-        return await Task.WhenAll(HarmonyMods.List(server.Dir).Where(m => sources.ContainsKey(m.Name)).DistinctBy(m => m.Name).Select(async m =>
+        var mods = HarmonyMods.List(server.Dir).Where(m => sources.ContainsKey(m.Name)).DistinctBy(m => m.Name).ToList();
+        // Один запит на репозиторій, скільки б модів із нього не було.
+        var releases = mods.Select(m => sources[m.Name]).Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(r => r, r => github.LatestAsync(r, fresh, ct), StringComparer.OrdinalIgnoreCase);
+        return await Task.WhenAll(mods.Select(async m =>
         {
             var repo = sources[m.Name];
             try
             {
-                var latest = await DownloadAsync(Find(await github.LatestAsync(repo, fresh, ct), m.Name + ".dll", repo), ct);
+                var latest = await DownloadAsync(Find(await releases[repo], m.Name + ".dll", repo), ct);
                 var version = HarmonyMods.VersionOf(latest);
                 return new ModUpdate(m.Name, repo, version, IsNewer(version, latest, m.Version, HarmonyMods.Read(server.Dir, m.Name)), null);
             }
@@ -51,10 +55,11 @@ public class HarmonyUpdates(GitHubReleases github, ConfigStore store)
             ? a > b || a == b && !latest.AsSpan().SequenceEqual(installed)
             : !latest.AsSpan().SequenceEqual(installed);
 
-    public async Task<ModInstall> InstallAsync(ServerInstance server, string repoText, string? file, CancellationToken ct)
+    /// <param name="fresh">false: випуск щойно показали людині, тож нового запиту до GitHub (їх 60 на годину) не треба.</param>
+    public async Task<ModInstall> InstallAsync(ServerInstance server, string repoText, string? file, CancellationToken ct, bool fresh = true)
     {
         var repo = GitHubReleases.ParseRepo(repoText);
-        var release = await github.LatestAsync(repo, true, ct);
+        var release = await github.LatestAsync(repo, fresh, ct);
         if (file is null)
         {
             var choices = release.Assets.Select(a => a.Name).Where(n => n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToList();
