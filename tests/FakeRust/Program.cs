@@ -38,7 +38,13 @@ app.Map("/{password}", async (HttpContext c, string password) =>
             "server.save" => "Saving complete",
             _ => ""
         };
-        if (command == "server.save") Log("World saved");
+        if (command == "server.save")
+        {
+            var world = Path.Combine("server", Arg("+server.identity"));
+            Directory.CreateDirectory(world);
+            File.WriteAllText(Path.Combine(world, "fake.sav"), $"{DateTime.UtcNow:O}");
+            Log("World saved");
+        }
         if (command.StartsWith("harmony.load ")) Log(command.EndsWith("Broken") ? "[HarmonyLoader Broken] Failed to patch all hooks: test" : $"[HarmonyLoader x] Loaded harmony mod 'x.{command[13..]}'");
         if (command == "quit") { Log("Quitting"); Environment.Exit(0); }
         if (command == "crash") Environment.Exit(3);
