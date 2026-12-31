@@ -438,7 +438,7 @@ function confirmDelete(s) {
 const LEVELS_CFG = [
   ['standard', tr('Стандарт'), tr('Найпотрібніше для більшості серверів.')],
   ['advanced', tr('Розширений'), tr('Стандарт і ще понад 80 параметрів: поранення, руйнування за матеріалами, NPC, поява ресурсів, ферма.')],
-  ['pro', tr('Профі'), tr('Усі параметри гри. Шукайте за назвою або словом з опису англійською.')],
+  ['pro', tr('Профі'), tr('Усі параметри гри. Шукайте за назвою або словом з опису.')],
 ];
 const drafts = new Map(); // незбережені зміни переживають перехід між вкладками
 
@@ -475,6 +475,11 @@ async function drawCfg(s, body) {
   }
   const update = next => { lines = next; text = cfg.stringify(lines); changed(); };
 
+  /** Текст для пошуку. На рівні «Профі» наші параметри знаходяться і за описом із гри, обома мовами. */
+  function found(item, more = '') {
+    const own = level === 'pro' && game?.find(i => i.key === item.key);
+    return cfg.forSearch(`${item.label} ${item.hint ?? ''} ${item.key} ${more} ${own ? `${own.hint} ${own.original ?? ''}` : ''}`);
+  }
   function row(item) {
     if (item.type === 'tags') return tagsRow(item);
     const own = () => cfg.get(lines, item.key);
@@ -498,8 +503,8 @@ async function drawCfg(s, body) {
     const same = v => item.type === 'bool' ? cfg.isOn(v) === cfg.isOn(item.def) : item.type === 'int' || item.type === 'num' ? Number(v) === Number(item.def) : v === item.def;
     function mark() { reset.hidden = same(own() ?? inherited); }
     mark();
-    return h('div', { class: 'param', 'data-find': `${item.label} ${item.hint ?? ''} ${item.key}`.toLowerCase() },
-      h('div', {}, item.label === item.key ? h('code', {}, item.key) : h('b', {}, item.label), item.hint && h('div', { class: 'small dim' }, item.hint), item.label !== item.key && h('code', { class: 'small dim' }, item.key)),
+    return h('div', { class: 'param', 'data-find': found(item) },
+      h('div', {}, item.label === item.key ? h('code', {}, item.key) : h('b', {}, item.label), item.hint && h('div', { class: 'small dim', title: item.original }, item.hint), item.label !== item.key && h('code', { class: 'small dim' }, item.key)),
       h('div', { class: 'row' }, reset, control));
   }
 
@@ -525,7 +530,7 @@ async function drawCfg(s, body) {
       clear.hidden = !on.length;
     }
     const names = groups.flatMap(g => [g.title, ...g.tags.flat()]).join(' ');
-    const el = h('div', { class: 'param wide', 'data-find': `${item.label} ${item.hint} ${item.key} ${names}`.toLowerCase() },
+    const el = h('div', { class: 'param wide', 'data-find': found(item, names) },
       h('div', {}, h('b', {}, item.label), h('div', { class: 'small dim' }, item.hint), h('code', { class: 'small dim' }, item.key)),
       h('div', { class: 'row' }, clear, count),
       h('div', { class: 'tags' }, groups.map(g => h('fieldset', {}, h('legend', {}, g.title, g.one && h('span', { class: 'small dim' }, tr(' один із групи'))), h('div', { class: 'row' }, g.tags.map(box))))));
@@ -542,7 +547,7 @@ async function drawCfg(s, body) {
     const rest = game.filter(i => !known.has(i.key));
     const byName = Map.groupBy(rest, i => i.key.split('.')[0]);
     return h('section', { class: 'card', id: 'cfg-all' }, h('h3', {}, tr`Усі параметри гри (${rest.length})`),
-      h('p', { class: 'small dim' }, tr('Пояснення написали розробники гри, тому вони англійською. Змінюйте лише те, що розумієте: деякі значення можуть зламати сервер.')),
+      h('p', { class: 'small dim' }, tr('Пояснення написали розробники гри. Змінюйте лише те, що розумієте: деякі значення можуть зламати сервер.')),
       h('div', { class: 'found' }),
       h('div', { class: 'config by-name' }, [...byName].map(([name, items]) => {
         const own = items.filter(i => cfg.get(lines, i.key) !== undefined).length;
@@ -586,7 +591,7 @@ async function drawCfg(s, body) {
   }
 
   function applyFilter() {
-    const q = filter.value.trim().toLowerCase();
+    const q = cfg.forSearch(filter.value.trim());
     let any = false;
     for (const section of content.querySelectorAll('section:not(#cfg-all)')) {
       let hit = false;
@@ -597,7 +602,7 @@ async function drawCfg(s, body) {
     const all = content.querySelector('#cfg-all');
     if (all) {
       const known = new Set(groups().flatMap(g => g.items.map(i => i.key)));
-      const hits = q ? game.filter(i => !known.has(i.key) && `${i.key} ${i.hint}`.toLowerCase().includes(q)) : [];
+      const hits = q ? game.filter(i => !known.has(i.key) && cfg.matches(i, q)) : [];
       all.querySelector('.by-name').hidden = q !== '';
       // Знайдене можна змінити, тому згорнуті групи потім будуються заново.
       if (q) for (const el of all.querySelectorAll('details')) { el.open = false; el.lastChild.replaceChildren(); }
@@ -615,7 +620,7 @@ async function drawCfg(s, body) {
     for (const b of levels.children) b.setAttribute('aria-pressed', String(b.dataset.level === level));
     about.textContent = LEVELS_CFG.find(([k]) => k === level)[2];
     if (level === 'pro' && !game && !raw) {
-      fetch('cvars.json').then(r => r.json()).then(list => { game = list.map(cfg.fromGame); if (level === 'pro' && !raw) render(); }).catch(() => toast(tr('Не вдалося завантажити перелік параметрів.'), true));
+      cfg.loadGame(lang).then(list => { game = list; if (level === 'pro' && !raw) render(); }).catch(() => toast(tr('Не вдалося завантажити перелік параметрів.'), true));
     }
     if (raw) {
       const area = h('textarea', { rows: 22, spellcheck: false, 'aria-label': 'server.cfg', value: text, oninput: () => { text = area.value; changed(); } });
