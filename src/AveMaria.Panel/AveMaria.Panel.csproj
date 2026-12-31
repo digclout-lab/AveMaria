@@ -17,5 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
+    <!-- Мод кількості памʼяток. Збирає його mods/build.cmd: після зміни mods/MapRules скопіюйте сюди новий файл -->
+    <EmbeddedResource Include="MapRules.dll" LogicalName="MapRules.dll" />
   </ItemGroup>
 </Project>

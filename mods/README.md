@@ -22,6 +22,7 @@ Do not use a mod together with the same uMod plugin.
 | [GatherRates](GatherRates/README.md) | how much players gather | GatherManager | from scratch, AveMaria | MIT |
 | [GUIShop](GUIShop/README.md) | shop menu | GUIShop | Reneb, Nogrod, Default, Khan | MIT |
 | [Kits](Kits/README.md) | item kits | Kits | k1lly0u | MIT |
+| [MapRules](MapRules/README.md) | number of monuments on a new map; the panel installs it itself | none | from scratch, AveMaria | MIT |
 | [NoEscape](NoEscape/README.md) | blocks actions during raids and fights | No Escape | Calytic | MIT |
 | [QuickSmelt](QuickSmelt/README.md) | speed of furnaces and other ovens | Quick Smelt | misticos | MIT |
 | [RaidableBases](RaidableBases/README.md) | bases with loot and guards to raid; needs CopyPaste | Raidable Bases | nivex | GPL-3 |

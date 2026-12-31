@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace AveMaria.Panel;
@@ -23,7 +24,9 @@ public static class MapPreviewFeature
         api.MapPost("/servers/{id}/map-preview", (string id, MapRequest b, ServerManager servers, MapRenderService maps) =>
         {
             var server = servers.Get(id);
-            return maps.Begin(server, b.Seed, b.Size, MapRenderService.WorldConfig(server));
+            if (b.Config is null) return maps.Begin(server, b.Seed, b.Size, MapRenderService.WorldConfig(server));
+            WorldConfigs.Validate(b.Config); // ще не збережені налаштування з конструктора
+            return maps.Begin(server, b.Seed, b.Size, b.Config.ToJsonString());
         });
         api.MapPost("/servers/{id}/map-preview/live", (string id, ServerManager servers, MapRenderService maps) => maps.RenderLiveAsync(servers.Get(id)));
         api.MapPost("/map-preview/jobs/{job:int}/cancel", (int job, MapRenderService maps) => maps.Cancel(job));
@@ -37,7 +40,7 @@ public static class MapPreviewFeature
         return api;
     }
 
-    record MapRequest(int Seed, int Size);
+    record MapRequest(int Seed, int Size, JsonObject? Config = null);
 }
 
 /// <summary>Памʼятка на карті. X росте на схід, Z на північ, центр карти 0, 0.</summary>
@@ -220,9 +223,9 @@ public sealed partial class MapRenderService : IDisposable
         if (string.IsNullOrWhiteSpace(json)) return null;
         try
         {
-            using var doc = JsonDocument.Parse(json);
-            if (doc.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException();
-            var text = JsonSerializer.Serialize(doc.RootElement);
+            if (JsonNode.Parse(json) is not JsonObject config) throw new JsonException();
+            // Порядок полів у файлі й на сторінці різний, а карта та сама.
+            var text = new JsonObject(config.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))).ToJsonString();
             return text == "{}" ? null : text;
         }
         catch (JsonException) { throw new PanelException("Налаштування генерації карти пошкоджено."); }
@@ -298,7 +301,11 @@ public sealed partial class MapRenderService : IDisposable
             if (server.State == ServerState.Installing) throw Busy();
             Prepare(server.Dir, stage);
             var root = Directory.CreateDirectory(Path.Combine(stage, "server", "preview")).FullName;
-            if (config is not null) File.WriteAllText(Path.Combine(root, "world.json"), config);
+            if (config is not null)
+            {
+                File.WriteAllText(Path.Combine(root, "world.json"), config);
+                if (JsonNode.Parse(config) is JsonObject rules && WorldConfigs.HasCounts(rules)) WorldConfigs.InstallMapRules(stage);
+            }
 
             var (rconPort, password) = (FreePort(ProtocolType.Tcp), Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)));
             var log = Path.Combine(stage, "log.txt");

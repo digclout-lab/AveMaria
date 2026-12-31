@@ -124,8 +124,8 @@ public sealed class ServerInstance : IDisposable
     {
         var s = Config.Settings;
         string[] map = s.LevelUrl != "" ? ["+server.levelurl", s.LevelUrl]
-            // Гра сама додає попереду теку identity, повний шлях вона не знайшла б.
-            : File.Exists(WorldConfigPath) ? ["+world.configfile", Path.GetFileName(WorldConfigPath)] : [];
+            // Гра шукає файл лише у своїй теці server/<identity>, тож повний шлях їй не підходить.
+            : WorldConfigs.ForStart(this) is { } world ? ["+world.configfile", Path.GetFileName(world)] : [];
         return
         [
             "-batchmode", "-nographics", "-logfile", LogPath,

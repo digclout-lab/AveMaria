@@ -39,7 +39,7 @@ export function duration(seconds) {
 export function previewSection(s) {
   const url = `/servers/${s.id}/map-preview`;
   const shown = new Set(JSON.parse(localStorage.getItem('mapGroups') ?? '["main","small"]'));
-  let state = null, map = null, mine = null, limit = TILES, wake = () => {};
+  let state = null, map = null, basis = null, mine = null, limit = TILES, wake = () => {};
 
   const seed = h('input', { type: 'number', min: 1, max: MAX_SEED, step: 1, required: true, value: s.settings.seed || '' });
   const size = h('input', { type: 'number', min: 1000, max: 6000, step: 1, required: true, value: s.settings.worldSize, oninput: () => hint() });
@@ -69,9 +69,10 @@ export function previewSection(s) {
     need.replaceChildren(tr`Карту малює сама гра на цьому ПК, без сторонніх сайтів: ${duration(at('seconds'))}, до ${gb(at('memoryMb'))} ГБ памʼяті. На цей час ПК буде дуже навантажений, гравці можуть помітити гальмування.`);
   }
 
-  async function start() {
+  /** config: ще не збережені налаштування конструктора, без нього діють збережені. */
+  async function start(config) {
     failed.hidden = true;
-    const job = await run(draw, () => api('POST', url, { seed: Number(seed.value), size: Number(size.value) }));
+    const job = await run(draw, () => api('POST', url, { seed: Number(seed.value), size: Number(size.value), config }));
     if (!job) return;
     if (job.result) { await load(); show(job.result); } else { mine = job.id; wake(); }
   }
@@ -88,6 +89,7 @@ export function previewSection(s) {
     }
     hint(); drawWork(active, state.jobs.find(j => j.id === mine)); drawLive(); drawTiles();
     custom.hidden = !state.customMap;
+    if (map && basis !== state.basis) show(map); // налаштування карти збережено або змінено
     if (!map && !mine) {
       const now = (ui.server() ?? s).settings;
       const current = state.maps.find(m => m.key === state.liveKey)
@@ -156,6 +158,7 @@ export function previewSection(s) {
 
   function show(m) {
     map = m;
+    basis = state?.basis;
     const c = crop(m), at = v => `${((v - 0.5) / c + 0.5) * 100}%`;
     const marks = m.monuments.map(x => {
       const p = place(m, x), group = groupOf(x);
@@ -176,7 +179,7 @@ export function previewSection(s) {
         h('div', { class: 'row' },
           h('a', { href: `/api/map-preview/${m.key}.png`, target: '_blank', rel: 'noopener' }, tr('Відкрити картинку')),
           !m.live && same(m) && h('button', { type: 'button', class: 'primary', onclick: () => pick(m) }, tr('Взяти для вайпу')))),
-      !m.live && !same(m) && h('p', { class: 'notice' }, tr('Цю карту намальовано з іншими налаштуваннями або до оновлення гри. На сервері вона була б іншою. Намалюйте її ще раз.')),
+      !m.live && !same(m) && h('p', { class: 'notice' }, tr('Цю карту намальовано з іншими налаштуваннями конструктора або до оновлення гри, тому на сервері вона була б іншою. Збережіть налаштування в конструкторі або намалюйте карту ще раз.')),
       h('div', { class: 'tags' }, h('div', { class: 'row', role: 'group', 'aria-label': tr('Памʼятки на карті') }, ORDER.filter(count).map(id =>
         h('label', {}, h('input', { type: 'checkbox', checked: shown.has(id), onchange: e => {
           e.target.checked ? shown.add(id) : shown.delete(id);
@@ -216,6 +219,12 @@ export function previewSection(s) {
 
   const root = card(h('h3', {}, tr('Перегляд карти')), custom, form, live, failed, work, view, tiles);
   if (s.state === 'notInstalled') return card(h('h3', {}, tr('Перегляд карти')), h('p', { class: 'dim' }, tr('Спершу встановіть сервер: карту малює сама гра.')));
+  window.addEventListener('preview-map', function onPreview(e) {
+    if (!root.isConnected) return window.removeEventListener('preview-map', onPreview);
+    if (e.detail.serverId !== s.id) return;
+    root.scrollIntoView({ block: 'start' });
+    if (form.reportValidity()) start(e.detail.config);
+  });
   // Перший запит має піти вже після того, як картку додано на сторінку.
   setTimeout(poll);
   return root;

@@ -55,6 +55,10 @@ public sealed class MapPreviewTests : IDisposable
         Assert.Equal("гра", File.ReadAllText(Path.Combine(_server.Dir, "Bundles", "game.bundle")));
 
         var again = _maps.Begin(_server, 777, 1000, " { } "); // порожні налаштування те саме, що жодних
+        // Порядок полів налаштувань на картинку не впливає, а самі налаштування впливають.
+        var rivers = await _maps.RenderAsync(_server, 777, 1000, """{"Rivers":false,"MainRoads":true}""", default);
+        Assert.NotEqual(map.Key, rivers.Key);
+        Assert.Equal(rivers.Key, (await _maps.RenderAsync(_server, 777, 1000, """{ "MainRoads": true, "Rivers": false }""", default)).Key);
         Assert.Equal(("done", map.Key), (again.State, again.Result!.Key));
     }
 
