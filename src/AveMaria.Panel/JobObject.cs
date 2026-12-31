@@ -11,17 +11,18 @@ namespace AveMaria.Panel;
 /// </summary>
 public sealed class JobObject : IDisposable
 {
-    const uint LimitAffinity = 0x10, LimitJobMemory = 0x200;
+    const uint LimitAffinity = 0x10, LimitJobMemory = 0x200, KillOnClose = 0x2000;
     const int ExtendedLimitInformation = 9;
     readonly SafeFileHandle _handle;
 
-    public JobObject(ulong affinity, long memoryBytes)
+    /// <param name="killOnClose">Завершити процес, щойно панель закриється або сама впаде.</param>
+    public JobObject(ulong affinity, long memoryBytes, bool killOnClose = false)
     {
         _handle = CreateJobObjectW(0, null);
         if (_handle.IsInvalid) throw new Win32Exception();
         var info = new ExtendedLimits
         {
-            Basic = { LimitFlags = LimitAffinity | LimitJobMemory, Affinity = (nuint)affinity },
+            Basic = { LimitFlags = LimitAffinity | LimitJobMemory | (killOnClose ? KillOnClose : 0), Affinity = (nuint)affinity },
             JobMemoryLimit = (nuint)memoryBytes
         };
         if (!SetInformationJobObject(_handle, ExtendedLimitInformation, ref info, Marshal.SizeOf<ExtendedLimits>()))
