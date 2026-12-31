@@ -202,8 +202,25 @@ export const ADVANCED = [
   ] },
 ];
 
-/** Рівень «Профі»: параметр гри з cvars.json, тип визначає типове значення. */
-export const fromGame = ([key, def, hint]) => ({ key, label: key, def, hint, type: def === 'true' || def === 'false' ? 'bool' : /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(def) ? 'num' : 'text' });
+/** Рівень «Профі»: параметр гри з cvars.json, тип визначає типове значення. Опис без перекладу лишається англійським. */
+export const fromGame = ([key, def, text], translated = {}) => ({
+  key, label: key, def, hint: translated[text] ?? text, original: translated[text] && text,
+  type: def === 'true' || def === 'false' ? 'bool' : /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(def) ? 'num' : 'text',
+});
+
+/** Перелік параметрів гри. Переклад необовʼязковий: файл cvars.<мова>.json, ключ у ньому: англійський опис. */
+export async function loadGame(lang) {
+  const [list, translated] = await Promise.all([
+    fetch('cvars.json').then(r => r.json()),
+    lang === 'en' ? {} : fetch(`cvars.${lang}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  ]);
+  return list.map(row => fromGame(row, translated));
+}
+
+/** На клавіатурі апостроф ', а в текстах ʼ. */
+export const forSearch = text => text.toLowerCase().replace(/['’`]/g, 'ʼ');
+/** Шукає за назвою, показаним описом і англійським. q уже після forSearch. */
+export const matches = (item, q) => forSearch(`${item.key} ${item.hint} ${item.original ?? ''}`).includes(q);
 
 export const KNOWN = new Set(GROUPS.flatMap(g => g.items.map(i => i.key)));
 

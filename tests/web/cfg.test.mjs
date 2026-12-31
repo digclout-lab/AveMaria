@@ -1,7 +1,8 @@
 // Запуск: node --test tests/web/cfg.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUPS, KNOWN, get, isOn, parse, set, splitTags, stringify, toggleTag } from '../../src/AveMaria.Panel/wwwroot/cfg.js';
+import { GROUPS, KNOWN, forSearch, fromGame, get, isOn, matches, parse, set, splitTags, stringify, toggleTag } from '../../src/AveMaria.Panel/wwwroot/cfg.js';
+import { check, languages, read } from '../../tools/cvars.mjs';
 
 test('читає файл так само, як Rust', () => {
   const l = parse('# decay.scale 7\r\n// craft.instant true\ndecay.scale 0.5 // half\nserver.motd "Hi // there"\nSERVER.PVE 1\nbear.population 3\nbear.population 4\nserver.url hello world\n  fps.limit   100\nchat.enabled');
@@ -38,4 +39,25 @@ test('теги: один із групи, чужі не губляться', () 
   assert.equal(toggleTag('monthly,pve', 'monthly', false), 'pve');
   assert.equal(toggleTag('pve', 'pve', false), '');
   assert.equal(get(set([], 'server.tags', 'weekly,EU'), 'server.tags'), 'weekly,EU');
+});
+
+test('переклади описів гри: без порожніх, числа й назви параметрів збережено', () => {
+  assert.ok(languages().includes('uk'));
+  for (const code of languages()) {
+    assert.ok(Object.values(read(`cvars.${code}.json`)).every(t => t.trim()), code);
+    // Нові описи без перекладу після оновлення гри не помилка: сторінка покаже англійську, а перелік дає node tools/cvars.mjs.
+    assert.deepEqual(check(code).broken, [], code);
+  }
+});
+
+test('пошук параметра гри за назвою, українським і англійським описом', () => {
+  const row = read('cvars.json').find(([key]) => key === 'decay.debug');
+  const item = fromGame(row, read('cvars.uk.json'));
+  assert.match(item.hint, /руйнування/);
+  assert.equal(item.original, row[2]);
+  for (const q of ['decay.debug', 'Руйнування', 'which entities', "об'єкти"]) assert.ok(matches(item, forSearch(q)), q);
+  assert.ok(!matches(item, forSearch('вертоліт')));
+  // Змінений у грі опис без перекладу лишається англійським.
+  const fresh = fromGame(['decay.debug', 'false', 'New text'], read('cvars.uk.json'));
+  assert.deepEqual([fresh.hint, fresh.original], ['New text', undefined]);
 });
