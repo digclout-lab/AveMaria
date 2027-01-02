@@ -30,7 +30,7 @@ Multipliers in the commands are whole numbers. The multiplier of an item is stro
 
 Every command needs the permission with the same name, for example `stacksizecontroller.setstack`. All at once: `perms.grant group admin stacksizecontroller.*`.
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 stacksizecontroller.setstack
@@ -68,4 +68,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Original plugin: AnExiledDev, patched by chrome. Harmony port: AveMaria project.
+MIT, see [LICENSE](LICENSE). Original plugin: AnExiledDev, patched by chrome. Harmony port: Rust Server Manager PRO project.

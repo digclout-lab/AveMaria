@@ -57,7 +57,7 @@ public sealed class Tray : IDisposable
             _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
             var windowClass = new WindowClass { Size = (uint)Marshal.SizeOf<WindowClass>(), Proc = Marshal.GetFunctionPointerForDelegate(_proc), Instance = GetModuleHandle(null), ClassName = "AveMariaTray" };
             RegisterClassEx(ref windowClass);
-            _window = CreateWindowEx(0, windowClass.ClassName, "AveMaria", 0, 0, 0, 0, 0, 0, 0, windowClass.Instance, 0);
+            _window = CreateWindowEx(0, windowClass.ClassName, "Rust Server Manager PRO", 0, 0, 0, 0, 0, 0, 0, windowClass.Instance, 0);
             if (_window != 0) Notify(add: true);
         }
         finally { _ready.Set(); }
@@ -106,7 +106,7 @@ public sealed class Tray : IDisposable
 
     void Notify(bool add)
     {
-        var data = new NotifyData { Size = (uint)Marshal.SizeOf<NotifyData>(), Window = _window, Id = 1, Flags = 1 | 2 | 4, Callback = Callback, Icon = _icon, Tip = "AveMaria", Info = "", InfoTitle = "" };
+        var data = new NotifyData { Size = (uint)Marshal.SizeOf<NotifyData>(), Window = _window, Id = 1, Flags = 1 | 2 | 4, Callback = Callback, Icon = _icon, Tip = "Rust Server Manager PRO", Info = "", InfoTitle = "" };
         ShellNotifyIcon(add ? 0u : 2u, ref data);
     }
 

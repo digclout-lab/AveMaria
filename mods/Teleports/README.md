@@ -32,7 +32,7 @@ In the panel, open the server, go to the **Plugins** tab and click **Upload .dll
 
 Players can not teleport until you grant it, for example `perms.grant group default teleports.home`.
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 teleports.admin
@@ -74,4 +74,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-Written from scratch by the AveMaria project. [MIT license](LICENSE).
+Written from scratch by the Rust Server Manager PRO project. [MIT license](LICENSE).

@@ -1,4 +1,4 @@
-# AveMaria: Rust Server Manager
+# Rust Server Manager PRO
 
 **Free Rust server manager for Windows.** A web control panel to create, configure and update dedicated servers for the game Rust, with backups, scheduled restarts and wipes, a map preview, a live console (RCON), uMod (Oxide) plugins and Harmony mods. It runs in your browser. By default it is accessible only from this computer.
 
@@ -42,7 +42,7 @@ The program does not have its own window. While it is running, its icon is in th
 
 ## Roadmap
 
-What we plan to add to AveMaria. The order may change, and there are no fixed dates. To suggest something, open an [issue](../../issues).
+What we plan to add to Rust Server Manager PRO. The order may change, and there are no fixed dates. To suggest something, open an [issue](../../issues).
 
 ### Planned
 
@@ -135,3 +135,7 @@ node tools/strings.mjs
 ## License
 
 The panel is under the [MIT license](LICENSE). Every mod has its own license in its folder: MIT, or GPL-3 for AdminRadar and RaidableBases.
+
+This project was called AveMaria up to version 1.1.0. The repository, `AveMaria.exe` and the archive keep the old name so that installed panels can still find updates.
+
+This is an unofficial tool. It is not affiliated with or endorsed by Facepunch Studios, the developer of Rust.

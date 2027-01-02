@@ -26,7 +26,7 @@ Options go after the name in pairs, for example `/copy base radius 5 method buil
 
 `copypaste.copy`, `copypaste.paste`, `copypaste.pasteback`, `copypaste.undo`, `copypaste.list`: one for each command.
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 copypaste.paste
@@ -63,6 +63,6 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Original plugin: misticos. Harmony port: AveMaria project.
+MIT, see [LICENSE](LICENSE). Original plugin: misticos. Harmony port: Rust Server Manager PRO project.
 
 The original source also thanks Orange, UIP88, bsdinis, nivex, bmgjet, DezLife, Wulf and MediocratyItself.

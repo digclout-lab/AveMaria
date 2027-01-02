@@ -161,6 +161,7 @@ export function drawAccess(body) {
   }
 
   function firewall(r) {
+    // Стара назва навмисно: за нею команда нижче прибирає вже створені правила.
     const rule = `"AveMaria ${r.port}"`;
     const command = from => `New-NetFirewallRule -DisplayName ${rule} -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${r.port} -RemoteAddress ${from}`;
     return h('details', {}, h('summary', {}, tr('Інший пристрій не відкриває панель')), h('div', { class: 'stack' },
@@ -168,7 +169,7 @@ export function drawAccess(body) {
       h('p', { class: 'dim' }, tr('Дозволити лише пристрої домашньої мережі:')), copyable(command('LocalSubnet')),
       h('p', { class: 'dim' }, tr('Дозволити лише пристрої Tailscale:')), copyable(command('100.64.0.0/10')),
       h('p', { class: 'dim' }, tr('Прибрати дозвіл, коли він більше не потрібен:')), copyable(`Remove-NetFirewallRule -DisplayName ${rule}`),
-      h('p', { class: 'dim' }, tr('Якщо не допомогло, перевірте, чи немає у брандмауері правила, яке забороняє AveMaria: заборона сильніша за дозвіл.'))));
+      h('p', { class: 'dim' }, tr('Якщо не допомогло, перевірте, чи немає у брандмауері правила, яке забороняє Rust Server Manager PRO: заборона сильніша за дозвіл.'))));
   }
 
   const dangers = () => h('details', {}, h('summary', {}, tr('Як підключатися з інтернету')), h('div', { class: 'stack' },

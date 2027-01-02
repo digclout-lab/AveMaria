@@ -36,7 +36,7 @@ let checkedAt = 0;
 
 // ---- Допоміжне ----
 
-const brand = () => h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'AveMaria');
+const brand = () => h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'Rust Server Manager PRO');
 
 const route = () => { const [id, tab] = location.hash.replace(/^#\/?/, '').split('/'); return { id, tab: TABS[tab] && mayOpen(tab) ? tab : 'console' }; };
 const go = (id, tab = 'console') => { location.hash = tab ? `#/${id}/${tab}` : `#/${id}`; };

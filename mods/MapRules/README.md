@@ -1,6 +1,6 @@
 # Map Rules: Harmony mod for Rust
 
-Sets how many monuments of each kind the game puts on a new procedural map. Written from scratch by the AveMaria project. Works without uMod.
+Sets how many monuments of each kind the game puts on a new procedural map. Written from scratch by the Rust Server Manager PRO project. Works without uMod.
 
 The panel installs this mod itself when you choose your own numbers in the map builder (the **Map** tab), so you do not need to download it.
 

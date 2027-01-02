@@ -20,7 +20,7 @@ export function autostartSection(s) {
     panel.input.disabled = !state.available;
     note.replaceChildren(...[
       !state.available && h('p', { class: 'small dim' }, tr('Вимикач працює лише в зібраній програмі AveMaria.exe.')),
-      state.blocked && h('p', { class: 'notice' }, tr('Автозапуск AveMaria вимкнено у Windows. Увімкніть його в Диспетчері завдань на вкладці «Автозапуск».')),
+      state.blocked && h('p', { class: 'notice' }, tr('Автозапуск Rust Server Manager PRO вимкнено у Windows. Увімкніть його в Диспетчері завдань на вкладці «Автозапуск».')),
       state.other && h('div', { class: 'notice stack' },
         h('p', {}, state.otherMissing ? tr`Windows шукає панель у теці, де її вже немає: ${state.other}` : tr`Разом із Windows запускається інша копія панелі: ${state.other}`),
         state.available && h('div', { class: 'row' },

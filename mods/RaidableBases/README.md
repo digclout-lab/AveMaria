@@ -48,7 +48,7 @@ If the server has the same plugin for uMod, remove it first: both would do the s
 
 The source registers more of them; see `RegisterPermissions` in `RaidableBases.cs` or `perms.show` in the console.
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 raidablebases.admin
@@ -90,4 +90,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-GPL-3, see [LICENSE](LICENSE). Original plugin: nivex. Harmony port: AveMaria project.
+GPL-3, see [LICENSE](LICENSE). Original plugin: nivex. Harmony port: Rust Server Manager PRO project.

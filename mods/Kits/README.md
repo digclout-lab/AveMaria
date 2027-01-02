@@ -35,7 +35,7 @@ The panel console supports `kit list`, `kit give`, `kit delete`, `kit reset` and
 
 ## Permissions
 
-Server owners (`ownerid`) can manage kits right away. Other permissions are granted in the console. All AveMaria mods share the same permissions and groups:
+Server owners (`ownerid`) can manage kits right away. Other permissions are granted in the console. All Rust Server Manager PRO mods share the same permissions and groups:
 
 ```
 perms.grant user 76561198000000000 kits.vip
@@ -66,7 +66,7 @@ After changing the files manually, turn the mod off and on again in the panel.
 
 ## Differences from the uMod version
 
-- ServerRewards, Economics and CopyPaste work as AveMaria mods, not as uMod plugins.
+- ServerRewards, Economics and CopyPaste work as Rust Server Manager PRO mods, not as uMod plugins.
 - The menu does not open from HumanNPC on its own.
 - Very old data (versions before 4.0) is not converted.
 - The mod has its own permissions and groups; uMod groups are not read.

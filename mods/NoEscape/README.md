@@ -28,7 +28,7 @@ Actions: `remove`, `tp`, `bank`, `trade`, `recycle`, `shop`, `bgrade`, `build`, 
 
 For example, no teleports during a raid for everybody: `perms.grant group default noescape.raid.tpblock`.
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 noescape.disable
@@ -65,4 +65,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Original plugin: Calytic. Harmony port: AveMaria project.
+MIT, see [LICENSE](LICENSE). Original plugin: Calytic. Harmony port: Rust Server Manager PRO project.

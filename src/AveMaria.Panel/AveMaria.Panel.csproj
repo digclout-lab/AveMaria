@@ -7,6 +7,9 @@
     <!-- Програма без вікна командного рядка -->
     <OutputType>WinExe</OutputType>
     <AssemblyName>AveMaria</AssemblyName>
+    <!-- Видима назва: Диспетчер завдань, властивості файлу. Імʼя AveMaria.exe і архіву не міняти: за ними старі версії шукають оновлення -->
+    <AssemblyTitle>Rust Server Manager PRO</AssemblyTitle>
+    <Product>Rust Server Manager PRO</Product>
     <RootNamespace>AveMaria.Panel</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <Version>1.1.0</Version>

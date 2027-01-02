@@ -17,22 +17,22 @@ Do not use a mod together with the same uMod plugin.
 | [BetterChat](BetterChat/README.md) | titles and colors in the chat | Better Chat | LaserHydra | MIT |
 | [Clans](Clans/README.md) | clans, alliances and clan chat | Clans | k1lly0u | MIT |
 | [CopyPaste](CopyPaste/README.md) | saves buildings and builds them again | Copy Paste | misticos | MIT |
-| [CustomNpcs](CustomNpcs/README.md) | armed NPCs at monuments, on roads and at chosen places | BetterNPC | from scratch, AveMaria | MIT |
+| [CustomNpcs](CustomNpcs/README.md) | armed NPCs at monuments, on roads and at chosen places | BetterNPC | from scratch, Rust Server Manager PRO | MIT |
 | [Economics](Economics/README.md) | money for players | Economics | Wulf | MIT |
-| [GatherRates](GatherRates/README.md) | how much players gather | GatherManager | from scratch, AveMaria | MIT |
+| [GatherRates](GatherRates/README.md) | how much players gather | GatherManager | from scratch, Rust Server Manager PRO | MIT |
 | [GUIShop](GUIShop/README.md) | shop menu | GUIShop | Reneb, Nogrod, Default, Khan | MIT |
 | [Kits](Kits/README.md) | item kits | Kits | k1lly0u | MIT |
-| [MapRules](MapRules/README.md) | number of monuments on a new map; the panel installs it itself | none | from scratch, AveMaria | MIT |
+| [MapRules](MapRules/README.md) | number of monuments on a new map; the panel installs it itself | none | from scratch, Rust Server Manager PRO | MIT |
 | [NoEscape](NoEscape/README.md) | blocks actions during raids and fights | No Escape | Calytic | MIT |
 | [QuickSmelt](QuickSmelt/README.md) | speed of furnaces and other ovens | Quick Smelt | misticos | MIT |
 | [RaidableBases](RaidableBases/README.md) | bases with loot and guards to raid; needs CopyPaste | Raidable Bases | nivex | GPL-3 |
 | [RemoverTool](RemoverTool/README.md) | players remove their buildings | Remover Tool | Reneb, Fuji, Arainrr, Tryhard | MIT |
-| [RoadConvoy](RoadConvoy/README.md) | armed convoy with a locked crate | Convoy | from scratch, AveMaria | MIT |
+| [RoadConvoy](RoadConvoy/README.md) | armed convoy with a locked crate | Convoy | from scratch, Rust Server Manager PRO | MIT |
 | [ServerRewards](ServerRewards/README.md) | store with reward points | Server Rewards | k1lly0u | MIT |
 | [StackSizeController](StackSizeController/README.md) | stack sizes | Stack Size Controller | AnExiledDev, chrome | MIT |
-| [Teleports](Teleports/README.md) | homes, requests, warps, towns | NTeleportation | from scratch, AveMaria | MIT |
+| [Teleports](Teleports/README.md) | homes, requests, warps, towns | NTeleportation | from scratch, Rust Server Manager PRO | MIT |
 | [Vanish](Vanish/README.md) | invisible admins | Vanish | Whispers88 | MIT |
-| [ZombieHordes](ZombieHordes/README.md) | groups of zombies that walk and attack together | ZombieHorde | from scratch, AveMaria | MIT |
+| [ZombieHordes](ZombieHordes/README.md) | groups of zombies that walk and attack together | ZombieHorde | from scratch, Rust Server Manager PRO | MIT |
 
 Mods "from scratch" have their own commands and settings. They contain no code of the plugins they replace, and do not import their settings.
 

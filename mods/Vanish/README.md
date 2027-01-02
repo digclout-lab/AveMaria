@@ -32,7 +32,7 @@ If the server has the same plugin for uMod, remove it first: both would do the s
 
 Two settings mention `vanish.use`. It does not exist: the permission is `vanish.allow`.
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 vanish.allow
@@ -71,4 +71,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Original plugin: Whispers88. Harmony port: AveMaria project.
+MIT, see [LICENSE](LICENSE). Original plugin: Whispers88. Harmony port: Rust Server Manager PRO project.

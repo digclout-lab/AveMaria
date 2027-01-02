@@ -10,7 +10,7 @@ public static class Desktop
 {
     public static void Open(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
 
-    public static void ShowError(string text) => MessageBox(0, text, "AveMaria", 0x10);
+    public static void ShowError(string text) => MessageBox(0, text, "Rust Server Manager PRO", 0x10);
 
     /// <summary>true: порт уже зайняла раніше запущена панель.</summary>
     public static async Task<bool> AlreadyRunningAsync(int port)

@@ -46,4 +46,4 @@ mods\build.cmd "C:\path\to\server\RustDedicated_Data\Managed" RoadConvoy
 
 ## License
 
-Written from scratch by the AveMaria project. [MIT license](LICENSE).
+Written from scratch by the Rust Server Manager PRO project. [MIT license](LICENSE).

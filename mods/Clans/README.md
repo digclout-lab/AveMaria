@@ -59,4 +59,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Original plugin: k1lly0u. Harmony port: AveMaria project.
+MIT, see [LICENSE](LICENSE). Original plugin: k1lly0u. Harmony port: Rust Server Manager PRO project.

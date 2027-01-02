@@ -34,7 +34,7 @@ After `/update`, `/updateold` and `/resetconditions` turn the mod off and on in 
 
 A category can have its own permission: a value `vip` in the config means `guishop.vip`.
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 guishop.admin
@@ -75,4 +75,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Original plugin: Khan; originally by Reneb and Nogrod, later Default. Harmony port: AveMaria project.
+MIT, see [LICENSE](LICENSE). Original plugin: Khan; originally by Reneb and Nogrod, later Default. Harmony port: Rust Server Manager PRO project.

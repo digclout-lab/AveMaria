@@ -33,7 +33,7 @@ Chat groups are the same groups as in `perms.group` and `perms.usergroup`.
 |---|---|
 | `betterchat.admin` | use `/chat` |
 
-Permissions are granted in the console and are shared by all AveMaria mods:
+Permissions are granted in the console and are shared by all Rust Server Manager PRO mods:
 
 ```
 perms.grant user 76561198000000000 betterchat.admin
@@ -71,4 +71,4 @@ After major Rust updates, the mod may need to be rebuilt.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Original plugin: LaserHydra. Harmony port: AveMaria project.
+MIT, see [LICENSE](LICENSE). Original plugin: LaserHydra. Harmony port: Rust Server Manager PRO project.

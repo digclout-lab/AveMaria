@@ -44,7 +44,7 @@ textarea { font: 13.5px/1.55 var(--mono); resize: vertical; tab-size: 2; }
 /* Каркас */
 .frame { margin: 16px; height: calc(100vh - 32px); display: grid; grid-template-columns: 248px minmax(0, 1fr); border-radius: 20px; overflow: hidden; border: 2px solid #24443f; background: var(--bg); box-shadow: 0 24px 70px rgb(0 0 0 / .55); }
 .side { display: flex; flex-direction: column; gap: 4px; padding: 18px 12px; border-right: 1px solid var(--line); overflow-y: auto; background: radial-gradient(260px 160px at 0 0, #0d2b26, transparent), linear-gradient(#070d14, #04090d); }
-.brand { display: flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 600; padding: 0 8px 14px; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 600; line-height: 1.25; text-wrap: balance; padding: 0 8px 14px; }
 .brand img { width: 32px; height: 32px; }
 .side .group { font-size: 13px; color: var(--dim); padding: 12px 10px 4px; }
 .side a, .side button.item-link { display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; color: #b4c4c5; text-decoration: none; font-weight: 500; background: none; justify-content: flex-start; }

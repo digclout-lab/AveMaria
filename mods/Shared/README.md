@@ -84,4 +84,4 @@ Without `AVEMARIA_TESTS`, the mod does nothing. To add a test, write a method `p
 
 ## License
 
-The base is written by the AveMaria project, [MIT license](LICENSE). The mods AdminRadar and RaidableBases, which include it, are GPL-3 as a whole.
+The base is written by the Rust Server Manager PRO project, [MIT license](LICENSE). The mods AdminRadar and RaidableBases, which include it, are GPL-3 as a whole.
