@@ -12,7 +12,7 @@
     <Product>Rust Server Manager PRO</Product>
     <RootNamespace>RustServerManager.Panel</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
     <!-- Репозиторій GitHub, звідки панель бере оновлення: власник/назва -->
