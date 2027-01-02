@@ -9,7 +9,7 @@
     <AssemblyName>AveMaria</AssemblyName>
     <RootNamespace>AveMaria.Panel</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.0.4</Version>
+    <Version>1.1.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
     <!-- Репозиторій GitHub, звідки панель бере оновлення: власник/назва -->
