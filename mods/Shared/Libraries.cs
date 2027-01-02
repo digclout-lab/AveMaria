@@ -1,4 +1,4 @@
-using AveMaria.Mods;
+using RustServerManager.Mods;
 using Newtonsoft.Json;
 using Oxide.Core.Libraries.Covalence;
 using Oxide.Core.Plugins;
@@ -32,7 +32,7 @@ namespace Oxide.Core.Libraries
     /// </summary>
     public sealed class Permission : Library
     {
-        private const string Key = "AveMaria.Mods.Permissions";
+        private const string Key = "RustServerManager.Mods.Permissions";
         private const string Groups = "Groups", Users = "Users", Members = "Members", Known = "Known";
         private static string FilePath => Path.Combine(Storage.Shared, "permissions.json");
 

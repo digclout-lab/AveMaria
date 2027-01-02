@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>ServerRewards</AssemblyName>
-    <Version>2.0.9</Version>
-    <Authors>k1lly0u; Harmony port: AveMaria</Authors>
+    <Version>2.0.10</Version>
+    <Authors>k1lly0u; Harmony port: Rust Server Manager PRO</Authors>
   </PropertyGroup>
   <Import Project="../Shared/Mod.props" />
 </Project>

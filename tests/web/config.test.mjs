@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {} };
-const { parse, stringify, numberRaw, isMap, itemName, search } = await import('../../src/AveMaria.Panel/wwwroot/config.js');
+const { parse, stringify, numberRaw, isMap, itemName, search } = await import('../../src/RustServerManager.Panel/wwwroot/config.js');
 
 const SOURCE = `{
   "Radius": 1.0,

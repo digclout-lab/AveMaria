@@ -8,9 +8,9 @@
 
 ## Installation
 
-1. Download `AveMaria-win-x64.zip` from the [latest release](../../releases/latest).
+1. Download `RustServerManagerPRO-win-x64.zip` from the [latest release](../../releases/latest).
 2. Unzip it into a separate folder. The servers will be stored there, in the `data` folder, so you need at least 15 GB of free space for each server.
-3. Launch `AveMaria.exe`. The panel opens in your browser at http://localhost:5080. Create a password when you log in for the first time.
+3. Launch `RustServerManagerPRO.exe`. The panel opens in your browser at http://localhost:5080. Create a password when you log in for the first time.
 
 The interface uses your browser's language, or English if there is no translation. To change it, click the language name at the bottom of the menu.
 
@@ -104,7 +104,7 @@ The screenshots show test servers.
 
 ## Updating mods from GitHub
 
-On the **Plugins** tab, click **Install from GitHub** and specify the repository. Our mods are in `digclout-lab/AveMaria`: choose one from the list, or install all of them at once. The panel downloads the `.dll` file from the latest release, remembers the repository and shows the **Update** button when a newer version becomes available. For a mod you uploaded yourself, click **GitHub** next to it. Tick several mods to reload, enable, disable or delete them together.
+On the **Plugins** tab, click **Install from GitHub** and specify the repository. Our mods are in `digclout-lab/RustServerManagerPRO`: choose one from the list, or install all of them at once. The panel downloads the `.dll` file from the latest release, remembers the repository and shows the **Update** button when a newer version becomes available. For a mod you uploaded yourself, click **GitHub** next to it. Tick several mods to reload, enable, disable or delete them together.
 
 A `.dll` mod has full access to your computer. Only install mods from authors you trust.
 
@@ -122,7 +122,7 @@ A `.dll` mod has full access to your computer. Only install mods from authors yo
 The .NET 11 SDK is required. `build.cmd` builds the panel into the `dist` folder, and `start.cmd` runs it.
 
 ```
-dotnet test tests/AveMaria.Tests
+dotnet test tests/RustServerManager.Tests
 node --test tests/web/*.test.mjs
 node tools/strings.mjs
 ```
@@ -135,7 +135,5 @@ node tools/strings.mjs
 ## License
 
 The panel is under the [MIT license](LICENSE). Every mod has its own license in its folder: MIT, or GPL-3 for AdminRadar and RaidableBases.
-
-This project was called AveMaria up to version 1.1.0. The repository, `AveMaria.exe` and the archive keep the old name so that installed panels can still find updates.
 
 This is an unofficial tool. It is not affiliated with or endorsed by Facepunch Studios, the developer of Rust.

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>Предмет, який може впасти з NPC або лежати в ящику.</summary>
     public sealed class LootEntry

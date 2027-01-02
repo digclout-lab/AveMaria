@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Oxide.Plugins
 {
     /// <summary>Телепорт: домівки, запити до гравців, місця сервера, мирні міста.</summary>
-    [Info("Teleports", "AveMaria", "1.0.0")]
+    [Info("Teleports", "Rust Server Manager PRO", "1.0.1")]
     [Description("Homes, player requests, warps and town teleports with cooldowns, limits and prices")]
     public sealed class Teleports : RustPlugin
     {

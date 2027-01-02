@@ -1,4 +1,4 @@
-using AveMaria.Mods;
+using RustServerManager.Mods;
 using HarmonyLib;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -15,7 +15,7 @@ using UnityEngine;
 namespace Oxide.Plugins
 {
     /// <summary>Озброєні NPC у вибраних місцях карти.</summary>
-    [Info("Custom Npcs", "AveMaria", "1.0.0")]
+    [Info("Custom Npcs", "Rust Server Manager PRO", "1.0.1")]
     [Description("Groups of armed NPCs at monuments, on roads, in random places and at saved points")]
     public sealed class CustomNpcs : RustPlugin
     {

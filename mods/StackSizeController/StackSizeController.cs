@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-    [Info("Stack Size Controller", "AnExiledDev/patched by chrome", "4.1.3")]
+    [Info("Stack Size Controller", "AnExiledDev/patched by chrome", "4.1.4")]
     [Description("Allows configuration of most items max stack size.")]
     class StackSizeController : CovalencePlugin
     {
@@ -484,7 +484,7 @@ namespace Oxide.Plugins
         // so they are read once per server start, before anything is changed.
         private void ReadVanillaDefaults()
         {
-            const string key = "AveMaria.Mods.VanillaStacks";
+            const string key = "RustServerManager.Mods.VanillaStacks";
             _vanillaDefaults = AppDomain.CurrentDomain.GetData(key) as Dictionary<string, int>;
             if (_vanillaDefaults == null)
             {

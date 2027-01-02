@@ -10,7 +10,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>Команди чату (/назва) і консолі.</summary>
     internal static class CommandTable

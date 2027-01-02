@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/RustServerManager.Panel/RustServerManager.Panel.csproj" />
+  <Project Path="tests/RustServerManager.Tests/RustServerManager.Tests.csproj" />
+  <Project Path="tests/FakeRust/FakeRust.csproj" />
+</Solution>

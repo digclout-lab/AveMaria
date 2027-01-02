@@ -1,4 +1,4 @@
-using AveMaria.Mods;
+using RustServerManager.Mods;
 using Oxide.Core;
 using Oxide.Core.Configuration;
 using Oxide.Core.Libraries;

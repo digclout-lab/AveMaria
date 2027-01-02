@@ -26,7 +26,7 @@ using static Oxide.Plugins.RaidableBasesExtensions.Methods;
 
 namespace Oxide.Plugins
 {
-    [Info("Raidable Bases", "nivex", "3.2.8")]
+    [Info("Raidable Bases", "nivex", "3.2.9")]
     [Description("Create fully automated raidable bases with npcs.")]
     public class RaidableBases : RustPlugin
     {

@@ -6,12 +6,12 @@
 // Переклад описів: wwwroot/cvars.<мова>.json, { "англійський опис": "переклад" }. Нова мова: створити файл із {}.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MANAGED } from '../src/AveMaria.Panel/wwwroot/cfg.js';
+import { MANAGED } from '../src/RustServerManager.Panel/wwwroot/cfg.js';
 
 // Значення, які гра створює сама для кожного сервера або які не можна змінити.
 const SKIP = /^(server\.(anticheat(id|key|token)|server_id|savecachesize|rust_relay_send_queue)|app\.serverid|env\.(time|day|month|year)|weather\.rain_grace_active)$/;
 
-const www = fileURLToPath(new URL('../src/AveMaria.Panel/wwwroot/', import.meta.url));
+const www = fileURLToPath(new URL('../src/RustServerManager.Panel/wwwroot/', import.meta.url));
 export const read = name => JSON.parse(fs.readFileSync(www + name, 'utf8'));
 export const languages = () => fs.readdirSync(www).map(f => f.match(/^cvars\.(\w+)\.json$/)?.[1]).filter(Boolean);
 

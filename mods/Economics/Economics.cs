@@ -12,7 +12,7 @@ using Oxide.Core.Libraries.Covalence;
 
 namespace Oxide.Plugins
 {
-    [Info("Economics", "Wulf", "3.9.2")]
+    [Info("Economics", "Wulf", "3.9.3")]
     [Description("Basic economics system and economy API")]
     public class Economics : CovalencePlugin
     {

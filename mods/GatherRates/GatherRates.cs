@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Oxide.Plugins
 {
     /// <summary>Множники добування ресурсів.</summary>
-    [Info("Gather Rates", "AveMaria", "1.0.0")]
+    [Info("Gather Rates", "Rust Server Manager PRO", "1.0.1")]
     [Description("Changes how many resources players and machines gather")]
     public sealed class GatherRates : RustPlugin
     {

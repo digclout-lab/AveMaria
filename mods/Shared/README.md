@@ -77,10 +77,10 @@ The first line builds all mods, the second one builds one. The files are in `mod
 
 1. Make a separate copy of a server.
 2. Put `ModTests.dll` and the mods you want to check into `HarmonyMods`. `build.cmd` skips ModTests: build its project directly.
-3. Start the server with the variable `AVEMARIA_TESTS=all`, or with names: `AVEMARIA_TESTS=Vanish,Clans`. `AVEMARIA_LIMIT` is the time limit in seconds (240).
+3. Start the server with the variable `RSMPRO_TESTS=all`, or with names: `RSMPRO_TESTS=Vanish,Clans`. `RSMPRO_LIMIT` is the time limit in seconds (240).
 4. The results are the lines with `[TEST]` in the server log.
 
-Without `AVEMARIA_TESTS`, the mod does nothing. To add a test, write a method `private IEnumerator Test_<Mod>()` in the class `ModTests`; helpers such as `Say`, `Run`, `Check` and `Equal` are in `ModTests.cs` and the `Group` files.
+Without `RSMPRO_TESTS`, the mod does nothing. To add a test, write a method `private IEnumerator Test_<Mod>()` in the class `ModTests`; helpers such as `Say`, `Run`, `Check` and `Equal` are in `ModTests.cs` and the `Group` files.
 
 ## License
 

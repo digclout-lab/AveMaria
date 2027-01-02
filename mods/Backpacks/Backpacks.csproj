@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>Backpacks</AssemblyName>
-    <Version>3.17.10</Version>
-    <Authors>WhiteThunder; Harmony port: AveMaria</Authors>
+    <Version>3.17.11</Version>
+    <Authors>WhiteThunder; Harmony port: Rust Server Manager PRO</Authors>
   </PropertyGroup>
   <Import Project="../Shared/Mod.props" />
 </Project>

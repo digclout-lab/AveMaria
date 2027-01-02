@@ -15,7 +15,7 @@ namespace Oxide.Plugins
 {
     using ClansEx;
 
-    [Info("Clans", "k1lly0u", "0.2.10")]
+    [Info("Clans", "k1lly0u", "0.2.11")]
     public class Clans : CovalencePlugin
     {
         #region Fields        

@@ -290,7 +290,7 @@ public bool BackgroundImage = true;
 
 namespace Oxide.Plugins
 {
-    [Info("GUIShop", "Khan", "2.4.50")]
+    [Info("GUIShop", "Khan", "2.4.51")]
     [Description("GUI Shop Supports all known Currency, with NPC support - Re-Write Edition 2")]
     public class GUIShop : RustPlugin
     {

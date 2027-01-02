@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { crop, groupOf, place } from '../../src/AveMaria.Panel/wwwroot/map-preview.js';
+import { crop, groupOf, place } from '../../src/RustServerManager.Panel/wwwroot/map-preview.js';
 
 const map = { size: 1000, pixels: 2000, monuments: [] };
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>ModTests</AssemblyName>
     <Version>1.0.0</Version>
-    <Authors>AveMaria</Authors>
+    <Authors>Rust Server Manager PRO</Authors>
   </PropertyGroup>
   <Import Project="../Shared/Mod.props" />
   <!-- Зібрати без недописаних перевірок: SKIP_TESTS="A.cs;B.cs" -->

@@ -1,7 +1,7 @@
 // Запуск: node --test tests/web/cfg.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUPS, KNOWN, forSearch, fromGame, get, isOn, matches, parse, set, splitTags, stringify, toggleTag } from '../../src/AveMaria.Panel/wwwroot/cfg.js';
+import { GROUPS, KNOWN, forSearch, fromGame, get, isOn, matches, parse, set, splitTags, stringify, toggleTag } from '../../src/RustServerManager.Panel/wwwroot/cfg.js';
 import { check, languages, read } from '../../tools/cvars.mjs';
 
 test('читає файл так само, як Rust', () => {

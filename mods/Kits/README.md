@@ -4,7 +4,7 @@ Item kits for Rust players. Works without uMod. Based on the [Kits](https://umod
 
 ## Installation
 
-In the panel, open the server, go to the **Plugins** tab, click **Install from GitHub** and enter `digclout-lab/AveMaria`: the panel will then watch for updates. Or download `Kits.dll` from the [latest release](../../../../releases/latest) and click **Upload .dll**. You do not need to restart the server.
+In the panel, open the server, go to the **Plugins** tab, click **Install from GitHub** and enter `digclout-lab/RustServerManagerPRO`: the panel will then watch for updates. Or download `Kits.dll` from the [latest release](../../../../releases/latest) and click **Upload .dll**. You do not need to restart the server.
 
 If the server has the Kits plugin for uMod, disable it first: both use the `/kit` command. When the mod starts for the first time, it copies the kits, settings and counters of the uMod version.
 

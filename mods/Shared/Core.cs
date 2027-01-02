@@ -1,4 +1,4 @@
-using AveMaria.Mods;
+using RustServerManager.Mods;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Oxide.Core.Configuration;
@@ -11,7 +11,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>Файли: HarmonyConfig/[мод] поруч із RustDedicated.exe.</summary>
     internal static class Storage

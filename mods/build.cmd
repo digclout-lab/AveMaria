@@ -10,8 +10,8 @@ for /d %%m in (*) do if exist "%%m\%%m.csproj" if not "%%m"=="ModTests" if "%~2"
 exit /b 0
 
 :build
-dotnet build "%1\%1.csproj" -c Release -o "%TEMP%\avemaria-mods\%1" -p:BaseIntermediateOutputPath="%TEMP%\avemaria-mods\obj\%1/" --nologo -v quiet -clp:ErrorsOnly || exit /b 1
+dotnet build "%1\%1.csproj" -c Release -o "%TEMP%\rsmpro-mods\%1" -p:BaseIntermediateOutputPath="%TEMP%\rsmpro-mods\obj\%1/" --nologo -v quiet -clp:ErrorsOnly || exit /b 1
 if not exist bin mkdir bin
-copy /y "%TEMP%\avemaria-mods\%1\%1.dll" bin\ >nul || exit /b 1
+copy /y "%TEMP%\rsmpro-mods\%1\%1.dll" bin\ >nul || exit /b 1
 echo OK: %1
 exit /b 0

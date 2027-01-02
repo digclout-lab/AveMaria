@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="src/AveMaria.Panel/AveMaria.Panel.csproj" />
-  <Project Path="tests/AveMaria.Tests/AveMaria.Tests.csproj" />
-  <Project Path="tests/FakeRust/FakeRust.csproj" />
-</Solution>

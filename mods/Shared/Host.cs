@@ -8,7 +8,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>Точка входу: гра створює цей клас, коли завантажує мод. У кожному моді рівно один плагін.</summary>
     public sealed class Host : IHarmonyModHooks
@@ -43,7 +43,7 @@ namespace AveMaria.Mods
                 Bus.Join(plugin);
                 plugin.CallOwn("Loaded");
 
-                _harmony = new Harmony("avemaria." + plugin.Name);
+                _harmony = new Harmony("rsmpro." + plugin.Name);
                 HookPatches.Apply(_harmony, plugin);
                 plugin.IsLoaded = true;
                 CheckWipe(plugin);
@@ -107,7 +107,7 @@ namespace AveMaria.Mods
     /// </summary>
     internal static class Bus
     {
-        private const string Key = "AveMaria.Mods.Bus";
+        private const string Key = "RustServerManager.Mods.Bus";
         private static Dictionary<string, Func<string, object[], object>> _all;
 
         private static Dictionary<string, Func<string, object[], object>> All
@@ -203,7 +203,7 @@ namespace AveMaria.Mods
 
         internal static void Create()
         {
-            GameObject holder = new GameObject("AveMaria." + Host.Plugin.Name);
+            GameObject holder = new GameObject("RustServerManager." + Host.Plugin.Name);
             DontDestroyOnLoad(holder);
             Instance = holder.AddComponent<Runner>();
         }

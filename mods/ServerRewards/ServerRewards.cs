@@ -19,7 +19,7 @@ using UnityEngine.UI;
 
 namespace Oxide.Plugins;
 
-[Info("Server Rewards", "k1lly0u", "2.0.9")]
+[Info("Server Rewards", "k1lly0u", "2.0.10")]
 class ServerRewards : RustPlugin
 {
     #region Fields

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>Події світу: шкода, смерть, будівництво, турелі, пастки, ліфти.</summary>
     internal static partial class HookPatches

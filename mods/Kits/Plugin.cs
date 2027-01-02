@@ -8,7 +8,7 @@ using Mod = KitsHarmony.Kits;
 namespace Oxide.Plugins
 {
     /// <summary>Звʼязок наборів з іншими модами: спільні права, оплата, споруди і виклики на кшталт GiveKit.</summary>
-    [Info("Rust Kits", "k1lly0u", "4.6.0")]
+    [Info("Rust Kits", "k1lly0u", "4.6.1")]
     public sealed class Kits : RustPlugin
     {
         [PluginReference] private Plugin CopyPaste, Economics, ServerRewards;

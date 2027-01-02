@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace AveMaria
+namespace RustServerManager
 {
     /// <summary>
     /// Кількість памʼяток на новій карті. Правила лежать у тому самому JSON, що й решта налаштувань генерації

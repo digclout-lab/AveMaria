@@ -6,7 +6,7 @@ using System.Net;
 using System.Threading;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>
     /// Картинки для меню. Плагіни uMod беруть їх у плагіна ImageLibrary; тут те саме вміє сама основа, тож окремий мод не потрібен.

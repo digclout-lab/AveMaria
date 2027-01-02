@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- Програма без вікна командного рядка -->
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>RustServerManagerPRO</AssemblyName>
+    <!-- Видима назва: Диспетчер завдань, властивості файлу -->
+    <AssemblyTitle>Rust Server Manager PRO</AssemblyTitle>
+    <Product>Rust Server Manager PRO</Product>
+    <RootNamespace>RustServerManager.Panel</RootNamespace>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+    <!-- Репозиторій GitHub, звідки панель бере оновлення: власник/назва -->
+    <UpdateRepo>digclout-lab/RustServerManagerPRO</UpdateRepo>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
+    <!-- Мод кількості памʼяток. Збирає його mods/build.cmd: після зміни mods/MapRules скопіюйте сюди новий файл -->
+    <EmbeddedResource Include="MapRules.dll" LogicalName="MapRules.dll" />
+  </ItemGroup>
+</Project>

@@ -1,4 +1,4 @@
-using AveMaria.Mods;
+using RustServerManager.Mods;
 using Newtonsoft.Json;
 using Oxide.Core;
 using Oxide.Core.Plugins;
@@ -12,7 +12,7 @@ using UnityEngine;
 namespace Oxide.Plugins
 {
     /// <summary>Орди зомбі, які гуртом ходять картою.</summary>
-    [Info("Zombie Hordes", "AveMaria", "1.0.0")]
+    [Info("Zombie Hordes", "Rust Server Manager PRO", "1.0.1")]
     [Description("Groups of zombies that roam the map and attack together")]
     public sealed class ZombieHordes : RustPlugin
     {

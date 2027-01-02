@@ -1,4 +1,4 @@
-using AveMaria.Mods;
+using RustServerManager.Mods;
 using HarmonyLib;
 using Newtonsoft.Json;
 using Oxide.Core;
@@ -12,7 +12,7 @@ using UnityEngine;
 namespace Oxide.Plugins
 {
     /// <summary>Подія: броньовані машини везуть дорогою замкнений ящик.</summary>
-    [Info("Road Convoy", "AveMaria", "1.0.0")]
+    [Info("Road Convoy", "Rust Server Manager PRO", "1.0.1")]
     [Description("Armed vehicles carry a locked crate along a road")]
     public sealed class RoadConvoy : RustPlugin
     {

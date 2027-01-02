@@ -12,9 +12,9 @@ namespace Oxide.Plugins
 {
     /// <summary>
     /// Перевірка модів на справжньому сервері з несправжніми гравцями. Не для робочого сервера:
-    /// нічого не робить без змінної AVEMARIA_TESTS (all або назви модів через кому), а після перевірки вимикає сервер.
+    /// нічого не робить без змінної RSMPRO_TESTS (all або назви модів через кому), а після перевірки вимикає сервер.
     /// </summary>
-    [Info("Mod Tests", "AveMaria", "1.0.0")]
+    [Info("Mod Tests", "Rust Server Manager PRO", "1.0.0")]
     public sealed partial class ModTests : RustPlugin
     {
         /// <summary>Усе, що сервер надіслав гравцям: чат, команди, меню.</summary>
@@ -22,12 +22,12 @@ namespace Oxide.Plugins
         private static readonly List<string> Errors = new List<string>();
         private int _passed, _failed;
         private string _section;
-        private static string Section => (AveMaria.Mods.Host.Plugin as ModTests)?._section;
+        private static string Section => (RustServerManager.Mods.Host.Plugin as ModTests)?._section;
         private BasePlayer _admin, _anna, _bohdan;
 
         private void OnServerInitialized()
         {
-            string wanted = Environment.GetEnvironmentVariable("AVEMARIA_TESTS");
+            string wanted = Environment.GetEnvironmentVariable("RSMPRO_TESTS");
             if (string.IsNullOrEmpty(wanted))
                 return;
             Application.logMessageReceived += OnLog;
@@ -49,7 +49,7 @@ namespace Oxide.Plugins
         private IEnumerator RunAll(string[] wanted)
         {
             // Якщо перевірка зависне, сервер усе одно вимкнеться
-            timer.Once(float.TryParse(Environment.GetEnvironmentVariable("AVEMARIA_LIMIT"), out float limit) ? limit : 240f, () =>
+            timer.Once(float.TryParse(Environment.GetEnvironmentVariable("RSMPRO_LIMIT"), out float limit) ? limit : 240f, () =>
             {
                 Debug.Log("[TEST] FAIL timeout in " + _section);
                 Run("quit");
@@ -124,7 +124,7 @@ namespace Oxide.Plugins
         private IEnumerator CheckUnload()
         {
             string name = _section;
-            string id = "avemaria." + name;
+            string id = "rsmpro." + name;
             string[] own = ConsoleSystem.Index.Server.Dict.Values.Where(c => c.Description == plugins.Find(name)?.Title).Select(c => c.FullName).ToArray();
             Run("harmony.unload " + name);
             yield return new WaitForSeconds(1f);

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { LANGS, pickLang, trServer } from '../../src/AveMaria.Panel/wwwroot/i18n.js';
+import { LANGS, pickLang, trServer } from '../../src/RustServerManager.Panel/wwwroot/i18n.js';
 import { problems } from '../../tools/strings.mjs';
 
-const root = new URL('../../src/AveMaria.Panel/wwwroot/', import.meta.url);
+const root = new URL('../../src/RustServerManager.Panel/wwwroot/', import.meta.url);
 const table = code => JSON.parse(readFileSync(new URL(`lang/${code}.json`, root), 'utf8'));
 
 test('кожна мова має прапор, а переклад повний і зберігає місця для значень', () => {

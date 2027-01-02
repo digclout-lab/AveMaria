@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const src = fileURLToPath(new URL('../src/AveMaria.Panel/', import.meta.url));
+const src = fileURLToPath(new URL('../src/RustServerManager.Panel/', import.meta.url));
 const CYRILLIC = /[а-яіїєґ]/i;
 const unescape = s => s.replace(/\\(["'`\\n])/g, (_, c) => c === 'n' ? '\n' : c);
 

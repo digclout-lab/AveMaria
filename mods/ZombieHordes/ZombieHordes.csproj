@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>ZombieHordes</AssemblyName>
-    <Version>1.0.0</Version>
-    <Authors>AveMaria</Authors>
+    <Version>1.0.1</Version>
+    <Authors>Rust Server Manager PRO</Authors>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Npcs/*.cs" />

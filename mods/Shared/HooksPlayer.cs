@@ -2,7 +2,7 @@ using ProtoBuf;
 using System;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>Події гравця: сон, відродження, спостереження, предмети, команди, замки, магазини.</summary>
     internal static partial class HookPatches

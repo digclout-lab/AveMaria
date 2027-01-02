@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-namespace AveMaria.Mods
+namespace RustServerManager.Mods
 {
     /// <summary>Місце в грі, з якого викликається подія плагіна. Назва методу закінчується на Prefix або Postfix.</summary>
     [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]

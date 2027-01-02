@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {} };
-const { byPlugin, inherited } = await import('../../src/AveMaria.Panel/wwwroot/permissions.js');
+const { byPlugin, inherited } = await import('../../src/RustServerManager.Panel/wwwroot/permissions.js');
 
 test('дозволи згруповано за плагінами, uMod останній', () => {
   const plugins = byPlugin(['oxide.grant', 'Vanish.allow', 'kits.use', 'kits.admin'], ['KITS.use', 'old.use'], { kits: 'Rust Kits' });

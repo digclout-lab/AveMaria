@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {} };
-const { percents, rebalance, groups, countOf, setCount, setSwitch } = await import('../../src/AveMaria.Panel/wwwroot/map-builder.js');
+const { percents, rebalance, groups, countOf, setCount, setSwitch } = await import('../../src/RustServerManager.Panel/wwwroot/map-builder.js');
 const sum = v => v.reduce((a, b) => a + b, 0);
 const find = path => groups().flatMap(([, items]) => items).find(i => i.path === path);
 

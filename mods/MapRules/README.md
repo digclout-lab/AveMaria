@@ -34,7 +34,7 @@ Players do not need the mod. The server gives them the finished map: as a file (
 mods\build.cmd "C:\path\to\server\RustDedicated_Data\Managed" MapRules
 ```
 
-Then copy `mods/bin/MapRules.dll` to `src/AveMaria.Panel/MapRules.dll`: the panel carries it inside.
+Then copy `mods/bin/MapRules.dll` to `src/RustServerManager.Panel/MapRules.dll`: the panel carries it inside.
 
 ## License
 

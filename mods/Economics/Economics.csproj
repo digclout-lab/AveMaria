@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>Economics</AssemblyName>
-    <Version>3.9.2</Version>
-    <Authors>Wulf, MrBlue; Harmony port: AveMaria</Authors>
+    <Version>3.9.3</Version>
+    <Authors>Wulf, MrBlue; Harmony port: Rust Server Manager PRO</Authors>
   </PropertyGroup>
   <Import Project="../Shared/Mod.props" />
 </Project>

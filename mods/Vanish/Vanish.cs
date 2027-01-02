@@ -17,7 +17,7 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-    [Info("Vanish", "Whispers88", "2.1.6")]
+    [Info("Vanish", "Whispers88", "2.1.7")]
     [Description("Allows players with permission to become invisible")]
     public class Vanish : CovalencePlugin
     {

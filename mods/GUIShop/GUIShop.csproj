@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>GUIShop</AssemblyName>
-    <Version>2.4.50</Version>
-    <Authors>Khan; Harmony port: AveMaria</Authors>
+    <Version>2.4.51</Version>
+    <Authors>Khan; Harmony port: Rust Server Manager PRO</Authors>
   </PropertyGroup>
   <Import Project="../Shared/Mod.props" />
 </Project>

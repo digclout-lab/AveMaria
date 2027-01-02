@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>StackSizeController</AssemblyName>
-    <Version>4.1.3</Version>
-    <Authors>AnExiledDev; Harmony port: AveMaria</Authors>
+    <Version>4.1.4</Version>
+    <Authors>AnExiledDev; Harmony port: Rust Server Manager PRO</Authors>
   </PropertyGroup>
   <Import Project="../Shared/Mod.props" />
 </Project>
