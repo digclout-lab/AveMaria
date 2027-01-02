@@ -25,7 +25,7 @@ The program does not have its own window. While it is running, its icon is in th
 | **Servers** | Create multiple servers, download and update Rust via SteamCMD, start, stop, restart automatically after a crash |
 | **Resources** | Separate processor cores and a memory limit for each server, load charts |
 | **Console** | Real-time server log and commands |
-| **server.cfg** | Three levels: Standard, Advanced (136 settings) and Pro (every game variable, searchable, with descriptions in English and Ukrainian). Fields and switches instead of manual editing; text mode is also available |
+| **server.cfg** | Three levels: Standard, Advanced (136 settings) and Pro (every game variable, searchable, with descriptions in all interface languages). Fields and switches instead of manual editing; text mode is also available |
 | **Backups** | The world, players, settings, plugins and mods: manually, on a schedule and before a wipe or an update. Restore with one click |
 | **Automation** | Scheduled restarts, backups, wipes and Rust/uMod updates with a chat warning for players. The panel and chosen servers can start with Windows |
 | **Map** | Preview the map of a seed, drawn by the game on your PC. Build your own generation rules: biomes, roads, rivers, which monuments appear and how many. Custom `.map` files by link |
@@ -46,10 +46,11 @@ What we plan to add to Rust Server Manager PRO. The order may change, and there 
 
 ### Planned
 
-- [ ] **`server.cfg` descriptions in more languages.** The descriptions of the Pro level settings are in English and Ukrainian now. Other languages will follow over time.
+Everything planned so far is done. New ideas are welcome.
 
 ### Done
 
+- [x] **1.1.2:** descriptions of the Pro level settings in `server.cfg` in all 10 languages of the panel.
 - [x] **1.1.1:** new name, Rust Server Manager PRO (formerly AveMaria). Version 1.1.0 and older cannot update to it by themselves: download it once from the release page.
 - [x] **1.1.0:**
   - Backups: manually, on a schedule and before a wipe or an update, restored with one click.
