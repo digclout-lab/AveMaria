@@ -50,6 +50,7 @@ What we plan to add to Rust Server Manager PRO. The order may change, and there 
 
 ### Done
 
+- [x] **1.1.1:** new name, Rust Server Manager PRO (formerly AveMaria). Version 1.1.0 and older cannot update to it by themselves: download it once from the release page.
 - [x] **1.1.0:**
   - Backups: manually, on a schedule and before a wipe or an update, restored with one click.
   - Scheduled restarts with chat warnings.
